@@ -1,0 +1,19 @@
+{
+  "extension.description": "Erzeugen Sie fließende CSS-clamp()-Werte in einem Seitenleisten-Panel, prüfen Sie sie per Hover und bearbeiten Sie sie später.",
+  "command.openGenerator": "Generator öffnen",
+  "command.edit": "clamp() am Cursor bearbeiten",
+  "view.generator": "Generator",
+  "config.wrapWithCalc": "Wann der bevorzugte Wert von clamp() in calc() eingeschlossen wird.",
+  "config.wrapWithCalc.auto": "Den bevorzugten Wert nur in Less-Dateien in calc() einschließen. Sonst wertet Less `rem + vw` aus und zerstört den Wert.",
+  "config.wrapWithCalc.always": "Den bevorzugten Wert immer in calc() einschließen.",
+  "config.wrapWithCalc.never": "Den bevorzugten Wert nie in calc() einschließen.",
+  "config.defaultMinSize": "Standardgröße in Pixeln bei der minimalen Viewport-Breite.",
+  "config.defaultMaxSize": "Standardgröße in Pixeln bei der maximalen Viewport-Breite.",
+  "config.defaultMinViewport": "Standard-Viewport-Breite in Pixeln, ab der sich die Größe ändert.",
+  "config.defaultMaxViewport": "Standard-Viewport-Breite in Pixeln, ab der sich die Größe nicht mehr ändert.",
+  "config.rootFontSize": "Die Pixelgröße, die 1rem entspricht. Größen in px werden dadurch geteilt.",
+  "config.unit": "Einheit des fließenden Teils von clamp().",
+  "config.unit.vw": "Skaliert mit der Viewport-Breite.",
+  "config.unit.vi": "Skaliert mit der Inline-Größe des Viewports.",
+  "config.unit.cqi": "Skaliert mit der Inline-Größe des nächsten Containers (Container Queries)."
+}

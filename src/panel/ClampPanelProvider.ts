@@ -1,0 +1,401 @@
+import * as vscode from 'vscode';
+import { ClampSpec, FluidUnit, buildClamp, shouldWrapWithCalc, validateInput } from '../clamp';
+import { readConfig } from '../config';
+import { clampAt } from '../documentClamps';
+import { EditArgs, editArgs } from '../editArgs';
+import { parseClamp } from '../parseClamp';
+import { EditHighlight } from './editHighlight';
+import { EditTarget, followChanges } from './editTarget';
+import { panelHtml } from './html';
+import { FromPanel, PanelFields, ToPanel } from './messages';
+
+/** The panel works in whole px, so a clamp() written with decimals opens rounded. */
+function wholePx(input: ClampSpec): ClampSpec {
+  const fromWidth = Math.round(input.fromWidth);
+  let toWidth = Math.round(input.toWidth);
+  // Two viewports less than 1px apart would round to the same width: keep the interval.
+  if (input.fromWidth < input.toWidth && toWidth <= fromWidth) {
+    toWidth = fromWidth + 1;
+  }
+  return {
+    fromSize: Math.round(input.fromSize),
+    toSize: Math.round(input.toSize),
+    fromWidth,
+    toWidth,
+    rootFontSize: Math.round(input.rootFontSize),
+  };
+}
+
+export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Disposable {
+  static readonly viewId = 'cssClampGenerator.panel';
+
+  private view?: vscode.WebviewView;
+  private ready = false;
+  private pendingLoad?: ToPanel;
+  /** Open asked for the keyboard: the first number takes the focus once the panel is ready. */
+  private pendingFocus = false;
+  private lastEditor?: vscode.TextEditor;
+  /** The clamp() being edited, while the panel shows Update instead of Insert. */
+  private editTarget?: EditTarget;
+  private readonly highlight = new EditHighlight();
+  private updating = false;
+  private readonly disposables: vscode.Disposable[] = [];
+
+  constructor(private readonly extensionUri: vscode.Uri) {
+    this.lastEditor = vscode.window.activeTextEditor;
+    this.disposables.push(
+      vscode.window.onDidChangeActiveTextEditor((editor) => {
+        // Focusing the panel leaves no active editor: keep the last one as the target.
+        if (editor) {
+          this.lastEditor = editor;
+        }
+        this.postContext();
+        if (editor) {
+          void this.followCursor(editor);
+        }
+      }),
+      vscode.window.onDidChangeVisibleTextEditors(() => {
+        this.postContext();
+        this.highlight.show(this.editTarget);
+      }),
+      vscode.workspace.onDidChangeConfiguration((event) => {
+        if (event.affectsConfiguration('cssClampGenerator')) {
+          this.postContext();
+        }
+      }),
+      vscode.window.onDidChangeTextEditorSelection((event) => {
+        if (event.textEditor === vscode.window.activeTextEditor) {
+          this.postContext();
+          void this.followCursor(event.textEditor);
+        }
+      }),
+      vscode.workspace.onDidChangeTextDocument((event) => {
+        const target = this.editTarget;
+        if (target && event.document.uri.toString() === target.uri.toString()) {
+          if (this.pendingLoad) {
+            // The queued load no longer matches the document: the ready handshake reads the cursor again.
+            this.pendingLoad = undefined;
+            this.editTarget = undefined;
+            this.highlight.show();
+            return;
+          }
+          const wasLost = target.lost;
+          followChanges(target, event.contentChanges);
+          this.highlight.show(target);
+          // Update's own edit touches the clamp() too, and then sends 'updated' instead.
+          if (!wasLost && target.lost && !this.updating) {
+            this.post({ type: 'targetLost' });
+          }
+        }
+      }),
+    );
+  }
+
+  resolveWebviewView(view: vscode.WebviewView): void {
+    this.view = view;
+    view.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [
+        vscode.Uri.joinPath(this.extensionUri, 'media'),
+        vscode.Uri.joinPath(this.extensionUri, 'dist'),
+      ],
+    };
+    view.webview.html = panelHtml(view.webview, this.extensionUri);
+    // The cursor may already be in a clamp() when the panel opens: no selection event comes for it.
+    const active = vscode.window.activeTextEditor;
+    if (active) {
+      // Look again when the timeout runs: focus may have moved to another editor, which follows itself.
+      setTimeout(() => void this.followCursor(vscode.window.activeTextEditor ?? active), 0);
+    }
+    view.webview.onDidReceiveMessage((message: FromPanel) => this.receive(message), null, this.disposables);
+    // A hidden view loses its page: messages wait until the page says it is ready again.
+    view.onDidChangeVisibility(
+      () => {
+        if (!view.visible) {
+          this.ready = false;
+        }
+      },
+      null,
+      this.disposables,
+    );
+    view.onDidDispose(
+      () => {
+        this.view = undefined;
+        this.ready = false;
+        // A load queued for this view would put the next one in edit mode with nothing to update.
+        this.editTarget = undefined;
+        this.highlight.show();
+        this.pendingLoad = undefined;
+      },
+      null,
+      this.disposables,
+    );
+  }
+
+  dispose(): void {
+    this.disposables.forEach((disposable) => disposable.dispose());
+    this.highlight.dispose();
+  }
+
+  /** The editor a value goes into: the last text editor that is still visible. */
+  private targetEditor(): vscode.TextEditor | undefined {
+    const active = vscode.window.activeTextEditor;
+    if (active) {
+      return active;
+    }
+    const visible = vscode.window.visibleTextEditors;
+    const last = this.lastEditor;
+    if (!last) {
+      return undefined;
+    }
+    // The same file can be open in two groups: prefer the very editor that was last used.
+    return visible.includes(last) ? last : visible.find((editor) => editor.document === last.document);
+  }
+
+  private post(message: ToPanel): void {
+    void this.view?.webview.postMessage(message);
+  }
+
+  private postContext(): void {
+    const editor = this.targetEditor();
+    const config = readConfig(editor?.document.uri);
+    this.post({
+      type: 'context',
+      hasEditor: editor !== undefined,
+      wrapWithCalc: shouldWrapWithCalc(config.calcMode, editor?.document.languageId ?? ''),
+      file: editor && editor.document.uri.path.split('/').pop(),
+      // With several cursors, the primary one is shown.
+      line: editor && editor.selection.active.line + 1,
+    });
+  }
+
+  private async receive(message: FromPanel): Promise<void> {
+    switch (message.type) {
+      case 'ready': {
+        const config = readConfig(this.targetEditor()?.document.uri);
+        const defaults: PanelFields = {
+          min: String(config.fromSize),
+          max: String(config.toSize),
+          vmin: String(config.fromWidth),
+          vmax: String(config.toWidth),
+          base: String(config.rootFontSize),
+          unit: config.unit,
+        };
+        this.ready = true;
+        this.post({ type: 'init', defaults });
+        this.postContext();
+        if (this.pendingLoad) {
+          this.post(this.pendingLoad);
+          this.pendingLoad = undefined;
+        } else {
+          // The page came back without the value it was editing (or never had it): load it again from the cursor.
+          if (this.editTarget) {
+            this.editTarget = undefined;
+            this.highlight.show();
+          }
+          const editor = this.targetEditor();
+          if (editor) {
+            await this.followCursor(editor);
+          }
+        }
+        if (this.pendingFocus) {
+          this.pendingFocus = false;
+          this.post({ type: 'focusField' });
+        }
+        break;
+      }
+      case 'update':
+        await this.update(message.input, message.unit);
+        break;
+      case 'insert':
+        await this.insert(message.input, message.unit);
+        break;
+      case 'copy':
+        await this.copy(message.input, message.unit, message.wrapWithCalc);
+        break;
+    }
+  }
+
+  /**
+   * Opens the panel for the keyboard: edit mode on the clamp() at the cursor, insert mode
+   * elsewhere, with the first number ready for typing.
+   */
+  async open(): Promise<void> {
+    // Focusing the panel leaves no active editor: read the cursor first.
+    const editor = vscode.window.activeTextEditor;
+    await vscode.commands.executeCommand(`${ClampPanelProvider.viewId}.focus`);
+    if (editor) {
+      // The value goes in before the focus, so nothing typed into the number is replaced by it.
+      await this.followCursor(editor);
+    }
+    if (this.ready) {
+      this.post({ type: 'focusField' });
+    } else {
+      // Asked only now: the ready handshake sends the queued value first, then the focus.
+      this.pendingFocus = true;
+    }
+  }
+
+  /** Edits the clamp() the cursor is in, and stops when the cursor leaves it (also for one chosen by hand). */
+  private async followCursor(editor: vscode.TextEditor): Promise<void> {
+    if (!this.view || this.updating) {
+      return;
+    }
+    // With several cursors, the primary one decides.
+    const { document, selection } = editor;
+    const clamp = clampAt(document, selection.active, readConfig(document.uri).rootFontSize);
+    if (!clamp) {
+      if (this.editTarget) {
+        this.endEdit();
+      }
+      return;
+    }
+    const offset = document.offsetAt(clamp.range.start);
+    const target = this.editTarget;
+    if (target && !target.lost && target.uri.toString() === document.uri.toString() && target.offset === offset) {
+      return;
+    }
+    await this.startEdit(editArgs(document, clamp), { focus: false });
+  }
+
+  /** Loads a clamp() from a document into the panel; Update then writes it back. */
+  async startEdit(args: EditArgs, options: { focus: boolean } = { focus: true }): Promise<void> {
+    const uri = vscode.Uri.parse(args.uri);
+    const config = readConfig(uri);
+    const document = await vscode.workspace.openTextDocument(uri);
+    const parsed = parseClamp(args.text, config.rootFontSize);
+    if (!parsed) {
+      void vscode.window.showInformationMessage(vscode.l10n.t('This clamp() value cannot be read.'));
+      return;
+    }
+
+    const range = new vscode.Range(...args.start, ...args.end);
+    this.editTarget = {
+      uri,
+      offset: document.offsetAt(range.start),
+      text: args.text,
+      lost: document.getText(range) !== args.text,
+      wrapWithCalc: parsed.wrapWithCalc,
+      rootFontSize: config.rootFontSize,
+    };
+    const input = wholePx(parsed.input);
+    const load: ToPanel = {
+      type: 'load',
+      file: uri.path.split('/').pop() ?? uri.path,
+      line: args.start[0] + 1,
+      // Already changed in the document: nothing to compare with, so Update stays available.
+      current: this.editTarget.lost ? '' : args.text,
+      wrapWithCalc: parsed.wrapWithCalc,
+      fields: {
+        min: String(input.fromSize),
+        max: String(input.toSize),
+        vmin: String(input.fromWidth),
+        vmax: String(input.toWidth),
+        base: String(input.rootFontSize),
+        unit: parsed.unit,
+      },
+    };
+
+    this.highlight.show(this.editTarget);
+    if (this.view && this.ready) {
+      this.post(load);
+    } else {
+      this.pendingLoad = load;
+    }
+    if (options.focus) {
+      await vscode.commands.executeCommand(`${ClampPanelProvider.viewId}.focus`);
+    }
+  }
+
+  private endEdit(): void {
+    this.editTarget = undefined;
+    // A load queued while the view was hidden is for the value just left.
+    this.pendingLoad = undefined;
+    this.highlight.show();
+    this.post({ type: 'editEnded' });
+  }
+
+  private async update(input: ClampSpec, unit: FluidUnit): Promise<void> {
+    const target = this.editTarget;
+    if (!target || validateInput(input)) {
+      return;
+    }
+    const document = await vscode.workspace.openTextDocument(target.uri);
+    const range = new vscode.Range(
+      document.positionAt(target.offset),
+      document.positionAt(target.offset + target.text.length),
+    );
+    // Only the clamp() that was loaded is replaced: never another one with the same text.
+    if (target.lost || document.getText(range) !== target.text) {
+      void vscode.window.showWarningMessage(
+        vscode.l10n.t('The clamp() value was changed or removed, so it was not updated.'),
+      );
+      this.endEdit();
+      return;
+    }
+
+    const config = readConfig(document.uri);
+    const wrapWithCalc = target.wrapWithCalc || shouldWrapWithCalc(config.calcMode, document.languageId);
+    const edit = new vscode.WorkspaceEdit();
+    const text = buildClamp(input, { wrapWithCalc, unit });
+    edit.replace(document.uri, range, text);
+    this.updating = true;
+    try {
+      if (!(await vscode.workspace.applyEdit(edit))) {
+        // Read-only and similar documents refuse the edit: stay in edit mode so it can be retried.
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not update the clamp() value.'));
+        return;
+      }
+    } finally {
+      this.updating = false;
+    }
+    // Stay in edit mode on the new value, so the next change updates it again.
+    target.text = text;
+    target.lost = false;
+    // Another clamp() may have been loaded while the edit was being applied: its panel state is not ours to touch.
+    if (this.editTarget === target) {
+      this.post({ type: 'updated', current: text });
+      this.highlight.show(target);
+    }
+  }
+
+  private valueFor(
+    input: ClampSpec,
+    unit: FluidUnit,
+    document?: vscode.TextDocument,
+    forceCalc = false,
+  ): string | undefined {
+    if (validateInput(input)) {
+      return undefined;
+    }
+    const config = readConfig(document?.uri);
+    const wrapWithCalc = forceCalc || shouldWrapWithCalc(config.calcMode, document?.languageId ?? '');
+    return buildClamp(input, { wrapWithCalc, unit });
+  }
+
+  private async insert(input: ClampSpec, unit: FluidUnit): Promise<void> {
+    const editor = this.targetEditor();
+    if (!editor) {
+      void vscode.window.showWarningMessage(vscode.l10n.t('Open a file to insert the value.'));
+      return;
+    }
+    const value = this.valueFor(input, unit, editor.document);
+    if (!value) {
+      return;
+    }
+    await editor.edit((builder) => {
+      for (const selection of editor.selections) {
+        builder.replace(selection, value);
+      }
+    });
+  }
+
+  private async copy(input: ClampSpec, unit: FluidUnit, wrapWithCalc = false): Promise<void> {
+    const value = this.valueFor(input, unit, this.targetEditor()?.document, wrapWithCalc);
+    if (!value) {
+      return;
+    }
+    await vscode.env.clipboard.writeText(value);
+    this.post({ type: 'copied' });
+  }
+}

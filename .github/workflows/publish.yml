@@ -1,0 +1,67 @@
+name: Publish the extension
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ovsx-registration-code:
+        description: Open VSX registration code. Only for the first publish while the repository is private.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# Both registries use Trusted Publishing (OIDC): no access tokens are stored in the repository.
+jobs:
+  marketplace:
+    name: Publish to the VS Code Marketplace
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the packages
+        run: npm ci
+
+      - name: Publish to the VS Code Marketplace
+        run: npx @vscode/vsce@4.1.1 publish --oidc
+
+  open-vsx:
+    name: Publish to Open VSX
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the packages
+        run: npm ci
+
+      - name: Publish to Open VSX
+        env:
+          REGISTRATION_CODE: ${{ inputs.ovsx-registration-code }}
+        run: |
+          if [ -n "$REGISTRATION_CODE" ]; then
+            npx ovsx@1.5.0 publish --trusted-publishing --registrationCode "$REGISTRATION_CODE"
+          else
+            npx ovsx@1.5.0 publish --trusted-publishing
+          fi

@@ -1,0 +1,19 @@
+{
+  "extension.description": "Gere valores fluidos de CSS clamp() em um painel lateral, confira-os ao passar o mouse e edite-os depois.",
+  "command.openGenerator": "Abrir gerador",
+  "command.edit": "Editar clamp() no cursor",
+  "view.generator": "Gerador",
+  "config.wrapWithCalc": "Quando envolver o valor preferido de clamp() em calc().",
+  "config.wrapWithCalc.auto": "Envolver o valor preferido em calc() somente em arquivos Less. Caso contrário, o Less avalia `rem + vw` e quebra o valor.",
+  "config.wrapWithCalc.always": "Sempre envolver o valor preferido em calc().",
+  "config.wrapWithCalc.never": "Nunca envolver o valor preferido em calc().",
+  "config.defaultMinSize": "Tamanho padrão, em pixels, na largura mínima da viewport.",
+  "config.defaultMaxSize": "Tamanho padrão, em pixels, na largura máxima da viewport.",
+  "config.defaultMinViewport": "Largura padrão da viewport, em pixels, em que o tamanho começa a mudar.",
+  "config.defaultMaxViewport": "Largura padrão da viewport, em pixels, em que o tamanho para de mudar.",
+  "config.rootFontSize": "O tamanho em pixels equivalente a 1rem. Tamanhos em px são divididos por ele.",
+  "config.unit": "Unidade da parte fluida de clamp().",
+  "config.unit.vw": "Muda com a largura da viewport.",
+  "config.unit.vi": "Muda com o tamanho inline da viewport.",
+  "config.unit.cqi": "Muda com o tamanho inline do contêiner mais próximo (container queries)."
+}

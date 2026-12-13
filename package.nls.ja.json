@@ -1,0 +1,19 @@
+{
+  "extension.description": "CSS の clamp() ジェネレーター。サイドバーのパネルや選択した数値から可変の値を作り、ホバーで内容を確認し、あとから編集できます。",
+  "command.openGenerator": "ジェネレーターを開く",
+  "command.edit": "カーソル位置の clamp() を編集",
+  "view.generator": "ジェネレーター",
+  "config.wrapWithCalc": "clamp() の中央の値を calc() で囲むかどうか。",
+  "config.wrapWithCalc.auto": "Less ファイルのときだけ calc() で囲みます。Less は囲まないと `rem + vw` を計算してしまい、値が壊れます。",
+  "config.wrapWithCalc.always": "常に calc() で囲みます。",
+  "config.wrapWithCalc.never": "calc() で囲みません。",
+  "config.defaultMinSize": "最小ビューポート幅でのサイズの既定値（px）。",
+  "config.defaultMaxSize": "最大ビューポート幅でのサイズの既定値（px）。",
+  "config.defaultMinViewport": "ビューポートの最小幅の既定値（px）。",
+  "config.defaultMaxViewport": "ビューポートの最大幅の既定値（px）。",
+  "config.rootFontSize": "px を rem に換算するときの基準フォントサイズ。",
+  "config.unit": "clamp() の可変部分の単位。",
+  "config.unit.vw": "ビューポートの幅に合わせて変化します。",
+  "config.unit.vi": "ビューポートのインラインサイズに合わせて変化します。",
+  "config.unit.cqi": "最も近いコンテナのインラインサイズに合わせて変化します（コンテナクエリ）。"
+}

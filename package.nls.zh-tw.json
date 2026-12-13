@@ -1,0 +1,19 @@
+{
+  "extension.description": "透過側邊欄面板產生流體 CSS clamp() 值，滑鼠停留時可查看，之後也能再次編輯。",
+  "command.openGenerator": "開啟產生器",
+  "command.edit": "編輯游標處的 clamp()",
+  "view.generator": "產生器",
+  "config.wrapWithCalc": "何時用 calc() 包住 clamp() 的偏好值。",
+  "config.wrapWithCalc.auto": "僅在 Less 檔案中用 calc() 包住偏好值。否則 Less 會計算 `rem + vw`，導致值出錯。",
+  "config.wrapWithCalc.always": "一律用 calc() 包住偏好值。",
+  "config.wrapWithCalc.never": "不用 calc() 包住偏好值。",
+  "config.defaultMinSize": "最小視埠寬度下的預設尺寸（像素）。",
+  "config.defaultMaxSize": "最大視埠寬度下的預設尺寸（像素）。",
+  "config.defaultMinViewport": "尺寸開始變化的預設視埠寬度（像素）。",
+  "config.defaultMaxViewport": "尺寸停止變化的預設視埠寬度（像素）。",
+  "config.rootFontSize": "相當於 1rem 的像素大小。以 px 表示的尺寸會除以該值。",
+  "config.unit": "clamp() 中流體部分的單位。",
+  "config.unit.vw": "隨視埠寬度變化。",
+  "config.unit.vi": "隨視埠的行內尺寸變化。",
+  "config.unit.cqi": "隨最近容器的行內尺寸變化（容器查詢）。"
+}

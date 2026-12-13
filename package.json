@@ -1,0 +1,171 @@
+{
+  "name": "css-clamp-generator",
+  "displayName": "CSS Clamp Generator",
+  "description": "%extension.description%",
+  "icon": "media/icon.png",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "css",
+    "clamp",
+    "fluid typography",
+    "responsive",
+    "container queries",
+    "rem",
+    "font size"
+  ],
+  "author": "m-refine",
+  "publisher": "m-refine",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m-refine/css-clamp-generator.git"
+  },
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "CSS Clamp Generator",
+      "properties": {
+        "cssClampGenerator.wrapWithCalc": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "%config.wrapWithCalc.auto%",
+            "%config.wrapWithCalc.always%",
+            "%config.wrapWithCalc.never%"
+          ],
+          "default": "auto",
+          "description": "%config.wrapWithCalc%"
+        },
+        "cssClampGenerator.defaultMinSize": {
+          "type": "number",
+          "default": 16,
+          "description": "%config.defaultMinSize%",
+          "minimum": 0
+        },
+        "cssClampGenerator.defaultMaxSize": {
+          "type": "number",
+          "default": 24,
+          "description": "%config.defaultMaxSize%",
+          "minimum": 0
+        },
+        "cssClampGenerator.defaultMinViewport": {
+          "type": "number",
+          "default": 320,
+          "description": "%config.defaultMinViewport%",
+          "minimum": 0
+        },
+        "cssClampGenerator.defaultMaxViewport": {
+          "type": "number",
+          "default": 1280,
+          "description": "%config.defaultMaxViewport%",
+          "minimum": 1
+        },
+        "cssClampGenerator.rootFontSize": {
+          "type": "number",
+          "default": 16,
+          "description": "%config.rootFontSize%",
+          "minimum": 1
+        },
+        "cssClampGenerator.unit": {
+          "type": "string",
+          "enum": [
+            "vw",
+            "vi",
+            "cqi"
+          ],
+          "enumDescriptions": [
+            "%config.unit.vw%",
+            "%config.unit.vi%",
+            "%config.unit.cqi%"
+          ],
+          "default": "vw",
+          "description": "%config.unit%"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "cssClampGenerator",
+          "title": "CSS Clamp Generator",
+          "icon": "media/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "cssClampGenerator": [
+        {
+          "type": "webview",
+          "id": "cssClampGenerator.panel",
+          "name": "%view.generator%"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "cssClampGenerator.openGenerator",
+        "title": "%command.openGenerator%",
+        "category": "CSS Clamp Generator",
+        "icon": "$(symbol-ruler)"
+      },
+      {
+        "command": "cssClampGenerator.edit",
+        "title": "%command.edit%",
+        "category": "CSS Clamp Generator"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "cssClampGenerator.openGenerator",
+        "key": "ctrl+alt+c",
+        "mac": "ctrl+cmd+c",
+        "when": "editorTextFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test",
+    "test:unit": "tsc -p . --outDir out && mocha --ui tdd \"out/test/unit/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.8",
+    "@types/node": "20.x",
+    "@types/vscode": "^1.93.0",
+    "@typescript-eslint/eslint-plugin": "^8.7.0",
+    "@typescript-eslint/parser": "^8.7.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "eslint": "^9.11.1",
+    "mocha": "^11.8.0",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.6.2",
+    "webpack": "^5.95.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/m-refine/css-clamp-generator#readme",
+  "bugs": {
+    "url": "https://github.com/m-refine/css-clamp-generator/issues"
+  },
+  "l10n": "./l10n"
+}

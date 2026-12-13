@@ -1,0 +1,18 @@
+# Only dist/, media/ (without the README screenshots), l10n/ and the manifest files ship in the .vsix.
+.github/**
+.vscode/**
+.vscode-test/**
+out/**
+src/**
+node_modules/**
+**/*.ts
+**/*.map
+**/tsconfig.json
+**/eslint.config.mjs
+.vscode-test.*
+.editorconfig
+.gitignore
+webpack.config.js
+media/panel.png
+media/hover.png
+CONTRIBUTING.md

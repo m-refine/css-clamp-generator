@@ -1,0 +1,108 @@
+# CSS Clamp Generator
+
+Build fluid CSS `clamp()` values without leaving VS Code. Pick two sizes and two widths, and CSS Clamp Generator writes the value for you.
+
+![The CSS Clamp Generator panel next to a CSS file](media/panel.png)
+
+## Features
+
+- **Generator panel**: set the sizes and widths on a graph or in the fields, and insert the value at the cursor. Open it from the keyboard with **Ctrl+Alt+C** (**⌃⌘C** on Mac).
+- **Hover**: point at a `clamp()` value to see its SIZE and WIDTH in px and rem.
+- **Edit later**: put the cursor in a `clamp()` value and the panel loads it. Change it and replace it in place.
+- **vw, vi or cqi**: scale with the viewport (`vi` is its inline size), or with the container for container queries.
+- **Any file**: CSS, SCSS, Less, Sass, Stylus, and styles inside HTML, Vue, Svelte or JSX.
+- **11 languages**: English, Japanese, Chinese (Simplified and Traditional), Korean, Spanish, Portuguese (Brazil), French, German, Russian and Turkish. The panel follows the display language of VS Code.
+
+The output is a plain `clamp()`, ready to paste:
+
+```css
+font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem);
+```
+
+## Install
+
+- **VS Code**: search for **CSS Clamp Generator** in the Extensions view (**Ctrl+Shift+X**, **⇧⌘X** on Mac), or install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=m-refine.css-clamp-generator).
+- **VSCodium, Cursor, Windsurf and other editors that use Open VSX**: install it from [Open VSX](https://open-vsx.org/extension/m-refine/css-clamp-generator).
+- **Quick Open**: press **Ctrl+P** (**⌘P** on Mac), paste `ext install m-refine.css-clamp-generator` and press Enter.
+
+## Create a value
+
+1. Click the CSS Clamp Generator icon in the activity bar, or press **Ctrl+Alt+C** (**⌃⌘C** on Mac) in an editor. The panel opens with the cursor in the MIN size field, so you can type right away. The key runs **CSS Clamp Generator: Open Generator**, which is also in the Command Palette.
+2. Set the MIN and MAX of SIZE and WIDTH: type them in the fields, or drag the points and the handles on the graph. Next to the output, choose the unit (`vw`, `vi` or `cqi`) and the px value of 1rem. The first values come from the settings.
+3. Click **Insert at cursor**. The value goes into every selection of the last editor you used. To put it on the clipboard instead, click the copy icon at the top right of the output.
+
+When the values can't make a `clamp()`, the panel tells you which value to change.
+
+### Keyboard shortcut
+
+**Ctrl+Alt+C** (**⌃⌘C** on Mac) works while you type in an editor. With the cursor in a `clamp()` value, the panel opens in **Edit mode** with that value loaded; anywhere else, it opens ready to insert.
+
+To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S** on Mac), search for **CSS Clamp Generator: Open Generator** and record the key you want. Change it too if Ctrl+Alt+C types a character on your keyboard layout (AltGr+C, as on Polish keyboards).
+
+## Check and edit a value
+
+![Hovering a clamp() value shows its SIZE and WIDTH](media/hover.png)
+
+Hover a `clamp()` value to see the MIN and MAX of its SIZE (in px, with rem below) and WIDTH. The px sizes use 1rem = `cssClampGenerator.rootFontSize`.
+
+To change a value:
+
+1. Put the cursor inside it. The panel switches to **Edit mode**, loads the values and shows the file and line. You can also click **Edit clamp()** in the hover, or run **CSS Clamp Generator: Edit clamp() at Cursor**.
+2. Change the values in the panel.
+3. Click **Replace value**. The `clamp()` in the file is replaced.
+
+Move the cursor out of the value to go back to insert mode. While you keep typing in the file, the panel follows the value you're editing.
+
+### Tips for editing
+
+- Values split over several lines by a formatter work too.
+- Values from other generators work too, including `clamp(1rem, 4vw, 2rem)` without an intercept and the `svw`, `lvw`, `dvw`, `svi`, `lvi`, `dvi` and `cqw` units. **Replace value** keeps the unit as written.
+- The panel reads the sizes and widths back from the rounded numbers in `clamp()`, so the numbers it writes can differ slightly from the original. The output in the panel shows exactly what **Replace value** will write.
+- When several widths give the same `clamp()` (like 768–1920px and 760–1910px for 10–12px), the panel picks the rounder widths.
+
+## Less
+
+Less calculates `0.75rem + 0.667vw` inside `clamp()` on its own. To keep the value as written, the extension wraps that part in `calc()` in Less files:
+
+```less
+font-size: clamp(1rem, calc(0.75rem + 0.667vw), 1.25rem);
+```
+
+Change this with `cssClampGenerator.wrapWithCalc`.
+
+## Settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `cssClampGenerator.defaultMinSize` | `16` | The size, in pixels, at the minimum width. |
+| `cssClampGenerator.defaultMaxSize` | `24` | The size, in pixels, at the maximum width. |
+| `cssClampGenerator.defaultMinViewport` | `320` | The width, in pixels, where the size starts to change. |
+| `cssClampGenerator.defaultMaxViewport` | `1280` | The width, in pixels, where the size stops changing. |
+| `cssClampGenerator.rootFontSize` | `16` | The pixel size that equals 1rem. |
+| `cssClampGenerator.unit` | `vw` | The unit of the fluid part: `vw`, `vi` or `cqi`. |
+| `cssClampGenerator.wrapWithCalc` | `auto` | When to wrap the fluid part in `calc()`: `auto` (Less only), `always` or `never`. |
+
+To use other defaults in one project, put them in `.vscode/settings.json`:
+
+```json
+{
+  "cssClampGenerator.defaultMinSize": 14,
+  "cssClampGenerator.defaultMaxSize": 18,
+  "cssClampGenerator.defaultMinViewport": 375,
+  "cssClampGenerator.defaultMaxViewport": 1440,
+  "cssClampGenerator.rootFontSize": 16,
+  "cssClampGenerator.unit": "vw"
+}
+```
+
+## Feedback and contributing
+
+Found a bug or have an idea? Open an [issue](https://github.com/m-refine/css-clamp-generator/issues). To build the extension from source or run the tests, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+CSS Clamp Generator is open source under the [Mozilla Public License 2.0](LICENSE). Use it freely, at work or anywhere else. If you share a changed version of its files, share those files under MPL-2.0 too.
+
+## Credits
+
+Inspired by [Clamp it!](https://github.com/maliMirkec/clamp-it) by Silvestar Bistrović.

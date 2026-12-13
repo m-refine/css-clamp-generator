@@ -1,0 +1,19 @@
+{
+  "extension.description": "Akışkan CSS clamp() değerlerini kenar çubuğu panelinden oluşturun, üzerine gelerek kontrol edin ve sonra düzenleyin.",
+  "command.openGenerator": "Oluşturucuyu aç",
+  "command.edit": "İmlecin olduğu yerdeki clamp() değerini düzenle",
+  "view.generator": "Oluşturucu",
+  "config.wrapWithCalc": "clamp() içindeki tercih edilen değerin ne zaman calc() ile sarılacağı.",
+  "config.wrapWithCalc.auto": "Tercih edilen değeri yalnızca Less dosyalarında calc() ile sarar. Aksi halde Less `rem + vw` ifadesini hesaplar ve değeri bozar.",
+  "config.wrapWithCalc.always": "Tercih edilen değeri her zaman calc() ile sarar.",
+  "config.wrapWithCalc.never": "Tercih edilen değeri hiçbir zaman calc() ile sarmaz.",
+  "config.defaultMinSize": "En küçük görünüm alanı genişliğindeki varsayılan boyut (piksel).",
+  "config.defaultMaxSize": "En büyük görünüm alanı genişliğindeki varsayılan boyut (piksel).",
+  "config.defaultMinViewport": "Boyutun değişmeye başladığı varsayılan görünüm alanı genişliği (piksel).",
+  "config.defaultMaxViewport": "Boyutun değişmeyi bıraktığı varsayılan görünüm alanı genişliği (piksel).",
+  "config.rootFontSize": "1rem'e eşit olan piksel boyutu. px cinsinden boyutlar buna bölünür.",
+  "config.unit": "clamp() içindeki akışkan kısmın birimi.",
+  "config.unit.vw": "Görünüm alanı genişliğine göre değişir.",
+  "config.unit.vi": "Görünüm alanının satır içi boyutuna göre değişir.",
+  "config.unit.cqi": "En yakın kapsayıcının satır içi boyutuna göre değişir (container queries)."
+}

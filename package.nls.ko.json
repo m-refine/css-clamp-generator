@@ -1,0 +1,19 @@
+{
+  "extension.description": "사이드바 패널에서 유동적인 CSS clamp() 값을 만들고, 마우스를 올려 확인하고, 나중에 다시 편집합니다.",
+  "command.openGenerator": "생성기 열기",
+  "command.edit": "커서 위치의 clamp() 편집",
+  "view.generator": "생성기",
+  "config.wrapWithCalc": "clamp()의 선호 값을 calc()로 감쌀 시점입니다.",
+  "config.wrapWithCalc.auto": "Less 파일에서만 선호 값을 calc()로 감쌉니다. 그렇지 않으면 Less가 `rem + vw`를 계산해 값이 깨집니다.",
+  "config.wrapWithCalc.always": "항상 선호 값을 calc()로 감쌉니다.",
+  "config.wrapWithCalc.never": "선호 값을 calc()로 감싸지 않습니다.",
+  "config.defaultMinSize": "최소 뷰포트 너비에서의 기본 크기(픽셀)입니다.",
+  "config.defaultMaxSize": "최대 뷰포트 너비에서의 기본 크기(픽셀)입니다.",
+  "config.defaultMinViewport": "크기가 변하기 시작하는 기본 뷰포트 너비(픽셀)입니다.",
+  "config.defaultMaxViewport": "크기 변화가 멈추는 기본 뷰포트 너비(픽셀)입니다.",
+  "config.rootFontSize": "1rem에 해당하는 픽셀 크기입니다. px 단위 크기는 이 값으로 나눕니다.",
+  "config.unit": "clamp()의 유동 부분 단위입니다.",
+  "config.unit.vw": "뷰포트 너비에 맞춰 변합니다.",
+  "config.unit.vi": "뷰포트의 인라인 크기에 맞춰 변합니다.",
+  "config.unit.cqi": "가장 가까운 컨테이너의 인라인 크기에 맞춰 변합니다(컨테이너 쿼리)."
+}

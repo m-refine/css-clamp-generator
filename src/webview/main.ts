@@ -1,0 +1,763 @@
+import { ClampSpec, FluidUnit, roundedText, buildClamp, validateInput } from '../clamp';
+import { FromPanel, PanelFields, PanelStrings, ToPanel } from '../panel/messages';
+
+interface VsCodeApi {
+  postMessage(message: FromPanel): void;
+  getState(): SavedState | undefined;
+  setState(state: SavedState): void;
+}
+
+interface SavedState {
+  fields: PanelFields;
+}
+
+declare function acquireVsCodeApi(): VsCodeApi;
+
+const vscode = acquireVsCodeApi();
+const strings = JSON.parse(document.getElementById('strings')!.textContent!) as PanelStrings;
+
+const byId = <T extends HTMLElement | SVGElement>(id: string) => document.getElementById(id) as unknown as T;
+
+const fieldIds = ['min', 'max', 'vmin', 'vmax', 'base'] as const;
+const inputs = Object.fromEntries(fieldIds.map((id) => [id, byId<HTMLInputElement>(id)])) as Record<
+  (typeof fieldIds)[number],
+  HTMLInputElement
+>;
+const el = {
+  mode: byId<HTMLElement>('mode'),
+  modeLabelInsert: byId<HTMLElement>('mode-label-insert'),
+  modeLabelEdit: byId<HTMLElement>('mode-label-edit'),
+  modeLabelIdle: byId<HTMLElement>('mode-label-idle'),
+  modeHintIdle: byId<HTMLElement>('mode-hint-idle'),
+  modeHintInsert: byId<HTMLElement>('mode-hint-insert'),
+  modeHintEdit: byId<HTMLElement>('mode-hint-edit'),
+  error: byId<HTMLElement>('error'),
+  output: byId<HTMLElement>('output'),
+  insert: byId<HTMLButtonElement>('insert'),
+  insertLabel: byId<HTMLElement>('insert-label'),
+  copy: byId<HTMLButtonElement>('copy'),
+  copyLabel: byId<HTMLElement>('copy-label'),
+  body: byId<HTMLElement>('body'),
+  graph: byId<HTMLElement>('graph'),
+  svg: byId<SVGSVGElement>('graph-svg'),
+  area: byId<SVGPolygonElement>('graph-area'),
+  band: byId<SVGRectElement>('graph-band'),
+  axis: byId<SVGLineElement>('graph-axis'),
+  tip: byId<HTMLElement>('graph-tip'),
+  line: byId<SVGPolylineElement>('graph-line'),
+  guideMin: byId<SVGLineElement>('graph-vmin-line'),
+  guideMax: byId<SVGLineElement>('graph-vmax-line'),
+  knobMin: byId<HTMLElement>('h-min'),
+  knobMax: byId<HTMLElement>('h-max'),
+  barMin: byId<HTMLElement>('h-vmin'),
+  barMax: byId<HTMLElement>('h-vmax'),
+  stepper: byId<HTMLElement>('stepper'),
+  capValues: byId<HTMLElement>('cap-values'),
+  capViewport: byId<HTMLElement>('cap-viewport'),
+  probe: byId<HTMLElement>('graph-probe'),
+  probeLine: byId<SVGLineElement>('graph-probe-line'),
+  probeDot: byId<HTMLElement>('graph-probe-dot'),
+  probeSize: byId<HTMLElement>('graph-probe-size'),
+  probeWidth: byId<HTMLElement>('graph-probe-width'),
+};
+/** The four numbers of the curve, each with its handle on the graph. */
+type CurveKey = 'min' | 'max' | 'vmin' | 'vmax';
+const curveKeys: readonly CurveKey[] = ['min', 'max', 'vmin', 'vmax'];
+const handles: Record<CurveKey, HTMLElement> = {
+  min: el.knobMin,
+  max: el.knobMax,
+  vmin: el.barMin,
+  vmax: el.barMax,
+};
+const fieldBox = (key: CurveKey) => inputs[key].closest('.field') as HTMLElement;
+/** Makes a field's input as wide as its digits, so the unit sits right after the number. */
+function fitWidth(input: HTMLInputElement): void {
+  input.style.width = `${Math.min(Math.max(input.value.length, 1), 12) + 0.5}ch`;
+}
+/** Why a handle shows its value: the pointer is over it or its number, it or its number has the focus, or it is dragged. */
+const active: { hover?: CurveKey; focus?: CurveKey; drag?: CurveKey } = {};
+const unitButtons = [byId<HTMLButtonElement>('unit-vw'), byId<HTMLButtonElement>('unit-vi'), byId<HTMLButtonElement>('unit-cqi')];
+
+let fields: PanelFields | undefined = vscode.getState()?.fields;
+// State saved before the unit field existed takes the configured unit once the extension sends it.
+let savedWithoutUnit = fields !== undefined && !fields.unit;
+if (fields && savedWithoutUnit) {
+  fields = { ...fields, unit: 'vw' };
+}
+let context: { hasEditor: boolean; wrapWithCalc: boolean; file?: string; line?: number } = {
+  hasEditor: false,
+  wrapWithCalc: false,
+};
+let editing:
+  | { file: string; line: number; current: string; wrapWithCalc: boolean }
+  | undefined;
+let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Space kept free above the curve for the value tip, and below it for the axis and the width handles. */
+const PLOT_TOP = 22;
+const PLOT_BOTTOM = 22;
+/** The height a width handle reacts over: its grip (24px, ending 10px under the axis) and a little above it. */
+const BAR_HEIGHT = 34;
+/** The widest viewport the graph shows; it stays put while a handle is dragged. */
+let domainMax = 0;
+/** The size range the graph shows while a handle is dragged, so the curve does not rescale under the pointer. */
+let frozenSizes: [number, number] | undefined;
+let lastValid: ClampSpec | undefined;
+/** Where the pointer is over the graph (in graph px), when it is not on a handle. */
+let probeX: number | undefined;
+
+
+function format(template: string, ...args: string[]): string {
+  return template.replace(/\{(\d+)\}/g, (_, index: string) => args[Number(index)] ?? '');
+}
+
+function px(value: number): string {
+  return `${roundedText(value, 2)}px`;
+}
+
+function currentInput(f: PanelFields): ClampSpec {
+  // px values are whole numbers: anything with decimals (typed, or saved by an earlier version) is rounded.
+  const number = (text: string) => (text.trim() === '' ? NaN : Math.round(Number(text)));
+  return {
+    fromSize: number(f.min),
+    toSize: number(f.max),
+    fromWidth: number(f.vmin),
+    toWidth: number(f.vmax),
+    rootFontSize: number(f.base),
+  };
+}
+
+/** The graph spans 0 to a width a little past the maximum viewport. */
+function fitDomain(toWidth: number): number {
+  const fitted = Math.ceil((toWidth * 1.25) / 100) * 100;
+  return Number.isFinite(fitted) ? Math.max(200, fitted) : 200;
+}
+
+/** Keeps the domain as it is unless the maximum viewport no longer sits comfortably inside it. */
+function refitDomain(toWidth: number): void {
+  if (!Number.isFinite(toWidth) || toWidth <= 0) {
+    return;
+  }
+  if (domainMax === 0 || toWidth > domainMax * 0.88 || toWidth < domainMax * 0.5) {
+    domainMax = fitDomain(toWidth);
+  }
+}
+
+function sizeRange(input: ClampSpec): [number, number] {
+  const lo = Math.min(input.fromSize, input.toSize);
+  const hi = Math.max(input.fromSize, input.toSize);
+  const pad = Math.max((hi - lo) * 0.5, 6);
+  return [Math.max(0, lo - pad), hi + pad];
+}
+
+interface Geometry {
+  width: number;
+  height: number;
+  X: (width: number) => number;
+  Y: (size: number) => number;
+  widthAt: (x: number) => number;
+  sizeAt: (y: number) => number;
+  sizes: [number, number];
+}
+
+function geometry(input: ClampSpec): Geometry {
+  const width = el.graph.clientWidth;
+  const height = el.graph.clientHeight;
+  const sizes = frozenSizes ?? sizeRange(input);
+  const plot = height - PLOT_TOP - PLOT_BOTTOM;
+  return {
+    width,
+    height,
+    sizes,
+    X: (w) => (w / domainMax) * width,
+    Y: (size) => PLOT_TOP + plot - ((size - sizes[0]) / (sizes[1] - sizes[0])) * plot,
+    widthAt: (x) => (x / width) * domainMax,
+    sizeAt: (y) => sizes[0] + ((PLOT_TOP + plot - y) / plot) * (sizes[1] - sizes[0]),
+  };
+}
+
+function setFields(next: PanelFields, save = true): void {
+  fields = next;
+  if (save) {
+    vscode.setState({ fields });
+  }
+  render();
+}
+
+/** The clamp() the fields stand for: Update keeps a calc() that is already there, so this is what it would write. */
+function outputFor(input: ClampSpec, f: PanelFields): string {
+  const wrapWithCalc = context.wrapWithCalc || Boolean(editing?.wrapWithCalc);
+  return buildClamp(input, { wrapWithCalc, unit: f.unit });
+}
+
+/**
+ * Case and spacing around brackets and commas do not change what a clamp() means.
+ * Spaces around + and - do (calc(1rem+1vw) is invalid), so those are only collapsed.
+ */
+function normalized(text: string): string {
+  return text
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([(),])\s*/g, '$1')
+    .toLowerCase();
+}
+
+/** In edit mode, whether Update would write what the editor already holds. */
+function unchanged(f: PanelFields): boolean {
+  if (!editing) {
+    return false;
+  }
+  const input = currentInput(f);
+  return !validateInput(input) && normalized(outputFor(input, f)) === normalized(editing.current);
+}
+
+function render(): void {
+  if (!fields) {
+    return;
+  }
+  const f = fields;
+
+  for (const id of fieldIds) {
+    // A number being typed in is left alone, except while its handle is dragged.
+    if ((document.activeElement !== inputs[id] || active.drag === id) && inputs[id].value !== f[id]) {
+      inputs[id].value = f[id];
+    }
+  }
+  for (const id of fieldIds) {
+    fitWidth(inputs[id]);
+  }
+  for (const button of unitButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.unit === f.unit));
+  }
+
+  const input = currentInput(f);
+  const error = validateInput(input);
+
+  el.error.hidden = !error;
+  el.error.textContent = error ? strings.errors[error] : '';
+  el.mode.dataset.mode = editing ? 'edit' : context.hasEditor ? 'insert' : 'idle';
+  // Only the active mode's texts take space, so the box is as tall as what it shows.
+  el.modeLabelInsert.textContent = strings.insertMode;
+  el.modeLabelEdit.textContent = strings.editMode;
+  el.modeLabelIdle.textContent = strings.idleMode;
+  el.modeHintIdle.textContent = strings.idleHint;
+  el.modeHintInsert.textContent =
+    context.file !== undefined && context.line !== undefined ? format(strings.editHint, context.file, String(context.line)) : '';
+  el.modeHintEdit.textContent = editing ? format(strings.editHint, editing.file, String(editing.line)) : '';
+  el.insert.dataset.action = editing ? 'update' : 'insert';
+  el.insertLabel.textContent = editing ? strings.update : strings.insert;
+  el.insert.disabled = Boolean(error) || (!editing && !context.hasEditor) || unchanged(f);
+  el.copy.disabled = Boolean(error);
+
+  if (!error) {
+    lastValid = input;
+    // A drag keeps the scale it started with; the domain is refitted when the pointer is released.
+    if (!frozenSizes) {
+      refitDomain(input.toWidth);
+    }
+    el.output.textContent = outputFor(input, f);
+  } else {
+    el.output.textContent = '—';
+  }
+  // While a field holds something unusable, the graph keeps the last good curve.
+  el.graph.classList.toggle('is-empty', !lastValid);
+  if (lastValid) {
+    renderGraph(lastValid);
+  }
+  placeStepper();
+}
+
+function place(node: HTMLElement, x: number, y?: number): void {
+  node.style.left = `${x}px`;
+  if (y !== undefined) {
+    node.style.top = `${y}px`;
+  }
+}
+
+function clampX(x: number, width: number, margin: number): number {
+  return Math.min(Math.max(x, margin), width - margin);
+}
+
+function renderGraph(input: ClampSpec): void {
+  const g = geometry(input);
+  if (g.width === 0) {
+    return;
+  }
+  const { X, Y } = g;
+  const { fromSize: a, toSize: b, fromWidth, toWidth } = input;
+  const floor = g.height - PLOT_BOTTOM;
+  el.svg.setAttribute('viewBox', `0 0 ${g.width} ${g.height}`);
+
+  const curve = [
+    [0, a],
+    [fromWidth, a],
+    [toWidth, b],
+    [domainMax, b],
+  ]
+    .map(([w, size]) => `${X(w).toFixed(2)},${Y(size).toFixed(2)}`)
+    .join(' ');
+  el.line.setAttribute('points', curve);
+  el.area.setAttribute('points', `${curve} ${X(domainMax).toFixed(2)},${floor} 0,${floor}`);
+
+  for (const [line, w] of [
+    [el.guideMin, fromWidth],
+    [el.guideMax, toWidth],
+  ] as const) {
+    line.setAttribute('x1', X(w).toFixed(2));
+    line.setAttribute('x2', X(w).toFixed(2));
+    line.setAttribute('y1', '0');
+    line.setAttribute('y2', String(floor));
+  }
+  el.band.setAttribute('x', X(fromWidth).toFixed(2));
+  el.band.setAttribute('width', Math.max(X(toWidth) - X(fromWidth), 0).toFixed(2));
+  el.band.setAttribute('y', '0');
+  el.band.setAttribute('height', String(floor));
+  el.axis.setAttribute('x1', '0');
+  el.axis.setAttribute('x2', String(g.width));
+  el.axis.setAttribute('y1', String(floor));
+  el.axis.setAttribute('y2', String(floor));
+
+  place(el.knobMin, X(fromWidth), Y(a));
+  place(el.knobMax, X(toWidth), Y(b));
+  // A width handle reacts only around its grip, across the axis at the bottom; above it, the pointer reads the curve.
+  for (const bar of [el.barMin, el.barMax]) {
+    bar.style.top = `${floor + 10 - BAR_HEIGHT}px`;
+  }
+  place(el.barMin, X(fromWidth));
+  place(el.barMax, X(toWidth));
+  el.capViewport.style.top = `${floor}px`;
+  el.capViewport.classList.remove('is-below');
+
+  el.graph.setAttribute('aria-label', format(strings.graphLabel, px(a), px(fromWidth), px(b), px(toWidth)));
+
+  placeTip(g, input);
+  placeProbe(g, input);
+  placeCaptions(floor);
+}
+
+/** A caption steps aside when a handle, the tip or the values under the pointer would cover it. */
+function placeCaptions(floor: number): void {
+  const rects = (...nodes: HTMLElement[]) => nodes.filter((node) => !node.hidden).map((node) => node.getBoundingClientRect());
+  el.capValues.classList.toggle('is-hidden', covers(el.capValues, rects(el.knobMin, el.knobMax, el.tip, el.probe)));
+  // The width name sits on the axis; a grip in the way sends it under the line (below the grips' reach), and only the tip or the pointer's values hide it.
+  const grips = [gripRect(el.barMin), gripRect(el.barMax)];
+  if (covers(el.capViewport, grips)) {
+    el.capViewport.classList.add('is-below');
+    el.capViewport.style.top = `${floor + 11}px`;
+  }
+  el.capViewport.classList.toggle('is-hidden', covers(el.capViewport, rects(el.tip, el.probe)));
+}
+
+/** The size the clamp() gives at a viewport width. */
+function sizeAtWidth(input: ClampSpec, w: number): number {
+  const { fromSize: a, toSize: b, fromWidth, toWidth } = input;
+  if (w <= fromWidth) {
+    return a;
+  }
+  if (w >= toWidth) {
+    return b;
+  }
+  return a + ((b - a) * (w - fromWidth)) / (toWidth - fromWidth);
+}
+
+/** At the pointer's width: a line down to the axis, a dot on the curve, and the size and width beside the dot. */
+function placeProbe(g: Geometry, input: ClampSpec): void {
+  const shown = probeX !== undefined && active.drag === undefined && lastValid !== undefined;
+  el.probe.hidden = !shown;
+  el.probeDot.hidden = !shown;
+  el.probeLine.setAttribute('visibility', shown ? 'visible' : 'hidden');
+  if (!shown) {
+    return;
+  }
+  const x = Math.min(Math.max(probeX!, 0), g.width);
+  const w = Math.round(g.widthAt(x));
+  const size = sizeAtWidth(input, w);
+  const y = g.Y(size);
+  const floor = g.height - PLOT_BOTTOM;
+  el.probeLine.setAttribute('x1', x.toFixed(2));
+  el.probeLine.setAttribute('x2', x.toFixed(2));
+  el.probeLine.setAttribute('y1', '0');
+  el.probeLine.setAttribute('y2', String(floor));
+  place(el.probeDot, x, y);
+  // The size is fractional between the two widths, so it keeps one decimal; the width is a whole number.
+  el.probeSize.textContent = size.toFixed(1);
+  el.probeWidth.textContent = String(w);
+  const boxWidth = el.probe.offsetWidth;
+  const boxHeight = el.probe.offsetHeight;
+  // Beside the dot, on the side with more room, and just above it.
+  const left = x > g.width * 0.55 ? x - 10 - boxWidth : x + 10;
+  const top = y - boxHeight + 4;
+  place(
+    el.probe,
+    Math.min(Math.max(left, 2), g.width - 2 - boxWidth),
+    Math.min(Math.max(top, 2), floor - boxHeight),
+  );
+}
+
+function setProbe(x: number | undefined): void {
+  if (x === probeX) {
+    return;
+  }
+  probeX = x;
+  if (lastValid) {
+    const g = geometry(lastValid);
+    placeProbe(g, lastValid);
+    placeCaptions(g.height - PLOT_BOTTOM);
+  }
+}
+
+// Over the graph, the values at the pointer's width show; on a handle, the handle's own value shows instead.
+el.graph.addEventListener('pointermove', (event) => {
+  const onHandle = (event.target as HTMLElement).closest('.knob, .bar') !== null;
+  if (event.pointerType === 'touch' || onHandle || active.drag !== undefined) {
+    setProbe(undefined);
+    return;
+  }
+  setProbe(event.clientX - el.graph.getBoundingClientRect().left);
+});
+el.graph.addEventListener('pointerleave', () => setProbe(undefined));
+
+function covers(caption: HTMLElement, others: DOMRect[]): boolean {
+  const box = caption.getBoundingClientRect();
+  return others.some((r) => box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top);
+}
+
+/** The visible part of a width handle: its grip, across the axis at the bottom. */
+function gripRect(bar: HTMLElement): DOMRect {
+  const r = bar.getBoundingClientRect();
+  return new DOMRect(r.left + r.width / 2 - 6, r.bottom - 22, 12, 22);
+}
+
+/** Shows the value of the active handle just above it, inside the graph. */
+function placeTip(g: Geometry, input: ClampSpec): void {
+  const key = active.drag ?? active.focus ?? active.hover;
+  for (const k of curveKeys) {
+    handles[k].classList.toggle('is-linked', k === key && active.drag === undefined);
+    fieldBox(k).classList.toggle('is-linked', k === key && document.activeElement !== inputs[k]);
+  }
+  if (!key) {
+    el.tip.hidden = true;
+    return;
+  }
+  const values: Record<CurveKey, [number, number, number]> = {
+    min: [input.fromWidth, input.fromSize, input.fromSize],
+    max: [input.toWidth, input.toSize, input.toSize],
+    vmin: [input.fromWidth, NaN, input.fromWidth],
+    vmax: [input.toWidth, NaN, input.toWidth],
+  };
+  const [w, size, shown] = values[key];
+  el.tip.textContent = px(shown);
+  el.tip.hidden = false;
+  const half = el.tip.offsetWidth / 2;
+  const height = el.tip.offsetHeight;
+  const anchor = Number.isNaN(size) ? g.height - PLOT_BOTTOM - 10 : g.Y(size) - 9;
+  // Above the handle when there is room, otherwise below it.
+  const top = anchor - 6 - height >= 2 ? anchor - 6 - height : anchor + 24;
+  place(el.tip, clampX(g.X(w), g.width, half + 4), top);
+}
+
+function update(key: keyof PanelFields, value: string): void {
+  if (fields) {
+    setFields({ ...fields, [key]: value });
+  }
+}
+
+/** px values are whole numbers. */
+const num = (value: number) => String(Math.round(value));
+const snap = (value: number) => Math.round(value);
+
+/** How far the pointer travels before a press on a handle becomes a drag; a plain click leaves the value as it is. */
+const DRAG_THRESHOLD = 3;
+
+/** Where each handle's value sits on the graph, in graph px. */
+function anchorOf(key: CurveKey, g: Geometry, input: ClampSpec): { x: number; y: number } {
+  switch (key) {
+    case 'min':
+      return { x: g.X(input.fromWidth), y: g.Y(input.fromSize) };
+    case 'max':
+      return { x: g.X(input.toWidth), y: g.Y(input.toSize) };
+    case 'vmin':
+      return { x: g.X(input.fromWidth), y: 0 };
+    case 'vmax':
+      return { x: g.X(input.toWidth), y: 0 };
+  }
+}
+
+/**
+ * Pointer drag on a handle: `move` turns the handle's new position (in graph px) into a field change.
+ * The handle keeps the spot where it was grabbed under the pointer, so only the pointer's travel changes the value.
+ */
+function dragHandle(
+  key: CurveKey,
+  move: (x: number, y: number, g: Geometry, input: ClampSpec) => void,
+): void {
+  const handle = handles[key];
+  handle.addEventListener('pointerdown', (event) => {
+    if (!fields || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    // Taking hold of a handle is taking hold of its number: the number gets the focus.
+    inputs[key].focus();
+    handle.setPointerCapture(event.pointerId);
+    handle.classList.add('is-dragging');
+    active.drag = key;
+    const start = lastValid ?? currentInput(fields);
+    frozenSizes = sizeRange(start);
+    const rect0 = el.graph.getBoundingClientRect();
+    const anchor = anchorOf(key, geometry(start), start);
+    const grab = { x: event.clientX - rect0.left - anchor.x, y: event.clientY - rect0.top - anchor.y };
+    const origin = { x: event.clientX, y: event.clientY };
+    let moved = false;
+    const onMove = (e: PointerEvent) => {
+      if (!moved) {
+        if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < DRAG_THRESHOLD) {
+          return;
+        }
+        moved = true;
+      }
+      const rect = el.graph.getBoundingClientRect();
+      const input = lastValid ?? start;
+      move(e.clientX - rect.left - grab.x, e.clientY - rect.top - grab.y, geometry(input), input);
+    };
+    const onEnd = () => {
+      handle.classList.remove('is-dragging');
+      active.drag = undefined;
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onEnd);
+      handle.removeEventListener('pointercancel', onEnd);
+      frozenSizes = undefined;
+      refitDomain(lastValid?.toWidth ?? 0);
+      render();
+      inputs[key].select();
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onEnd);
+    handle.addEventListener('pointercancel', onEnd);
+  });
+}
+
+function sizeFromPointer(y: number, g: Geometry): string {
+  return num(Math.min(Math.max(snap(g.sizeAt(y)), 1), 999));
+}
+
+dragHandle('min', (x, y, g) => update('min', sizeFromPointer(y, g)));
+dragHandle('max', (x, y, g) => update('max', sizeFromPointer(y, g)));
+dragHandle('vmin', (x, y, g, input) =>
+  update('vmin', num(Math.min(Math.max(snap(g.widthAt(x)), 0), input.toWidth - 10))),
+);
+dragHandle('vmax', (x, y, g, input) =>
+  update('vmax', num(Math.min(Math.max(snap(g.widthAt(x)), input.fromWidth + 10), domainMax))),
+);
+
+// A number and its handle show the value on the graph together, whichever the pointer or the focus is on.
+for (const key of curveKeys) {
+  for (const target of [handles[key], fieldBox(key)]) {
+    target.addEventListener('pointerenter', () => {
+      active.hover = key;
+      render();
+    });
+    target.addEventListener('pointerleave', () => {
+      if (active.hover === key) {
+        active.hover = undefined;
+        render();
+      }
+    });
+  }
+  inputs[key].addEventListener('focus', () => {
+    active.focus = key;
+    render();
+  });
+  inputs[key].addEventListener('blur', () => {
+    if (active.focus === key) {
+      active.focus = undefined;
+      render();
+    }
+  });
+  // A handle and its number are one stop: a handle that gets the focus hands it to the number.
+  handles[key].addEventListener('focus', () => {
+    inputs[key].focus();
+    inputs[key].select();
+  });
+}
+
+// Keyboard: Up/Down step the focused number by 1px, Shift by 10px (the browser's own step is 1 whatever the modifier).
+for (const id of fieldIds) {
+  inputs[id].addEventListener('keydown', (event) => {
+    if (!fields || !event.shiftKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) {
+      return;
+    }
+    event.preventDefault();
+    const current = Number(inputs[id].value);
+    const value = num(Math.max((Number.isFinite(current) ? current : 0) + (event.key === 'ArrowUp' ? 10 : -10), 0));
+    inputs[id].value = value;
+    inputs[id].select();
+    update(id, value);
+  });
+}
+
+// Plain click/arrow = 1px for every field; Shift = 10px.
+// The stepper: arrows at the right edge of the number being edited, just left of its unit. It overlays padding that is always there.
+let stepped: HTMLInputElement | undefined;
+const STEPS: Record<(typeof fieldIds)[number], [number, number]> = {
+  min: [1, 10],
+  max: [1, 10],
+  base: [1, 10],
+  vmin: [1, 10],
+  vmax: [1, 10],
+};
+
+function placeStepper(): void {
+  if (!stepped) {
+    el.stepper.hidden = true;
+    return;
+  }
+  // The arrows sit at the right edge of the number, beside the unit cell, over the padding kept for them.
+  const field = stepped.closest('.field') ?? stepped;
+  const rect = field.getBoundingClientRect();
+  const unit = field.querySelector('.field__unit');
+  el.stepper.hidden = false;
+  el.stepper.style.left = `${(unit ?? field).getBoundingClientRect()[unit ? 'left' : 'right'] - 17}px`;
+  el.stepper.style.top = `${rect.top + 1}px`;
+  el.stepper.style.height = `${rect.height - 2}px`;
+}
+
+document.addEventListener('focusin', (event) => {
+  const target = event.target;
+  stepped = target instanceof HTMLInputElement && target.classList.contains('num') ? target : undefined;
+  placeStepper();
+});
+document.addEventListener('focusout', (event) => {
+  if (event.target === stepped) {
+    stepped = undefined;
+    placeStepper();
+  }
+});
+// Pressing an arrow must not take the focus away from the number.
+el.stepper.addEventListener('mousedown', (event) => event.preventDefault());
+el.stepper.addEventListener('click', (event) => {
+  const button = (event.target as HTMLElement).closest('button');
+  if (!button || !stepped || !fields) {
+    return;
+  }
+  const id = stepped.id as (typeof fieldIds)[number];
+  const [step, fine] = STEPS[id];
+  const current = Number(stepped.value);
+  const next = (Number.isFinite(current) ? current : 0) + Number(button.dataset.step) * (event.shiftKey ? fine : step);
+  const value = num(Math.max(next, 0));
+  // render() leaves the focused number alone (so typing is not disturbed), so the arrows write the new value into it themselves.
+  // Otherwise the box keeps showing the old number and the next press starts from it again.
+  stepped.value = value;
+  update(id, value);
+});
+window.addEventListener('resize', render);
+el.body.addEventListener('scroll', placeStepper);
+new ResizeObserver(() => render()).observe(el.graph);
+
+for (const id of fieldIds) {
+  inputs[id].addEventListener('input', () => update(id, inputs[id].value));
+  // A number with decimals becomes a whole number once the field is left.
+  inputs[id].addEventListener('change', () => {
+    const value = inputs[id].value.trim();
+    if (value !== '' && Number.isFinite(Number(value)) && !Number.isInteger(Number(value))) {
+      update(id, num(Number(value)));
+    }
+  });
+}
+for (const button of unitButtons) {
+  button.addEventListener('click', () => update('unit', button.dataset.unit as FluidUnit));
+}
+
+el.insert.addEventListener('click', () => {
+  if (fields) {
+    vscode.postMessage({ type: editing ? 'update' : 'insert', input: currentInput(fields), unit: fields.unit });
+  }
+});
+el.copy.addEventListener('click', () => {
+  if (fields) {
+    vscode.postMessage({
+      type: 'copy',
+      input: currentInput(fields),
+      unit: fields.unit,
+      wrapWithCalc: Boolean(editing?.wrapWithCalc),
+    });
+  }
+});
+
+window.addEventListener('message', (event: MessageEvent<ToPanel>) => {
+  const message = event.data;
+  switch (message.type) {
+    case 'init':
+      if (!fields) {
+        setFields(message.defaults);
+      } else if (savedWithoutUnit) {
+        savedWithoutUnit = false;
+        setFields({ ...fields, unit: message.defaults.unit });
+      } else {
+        render();
+      }
+      break;
+    case 'context':
+      context = {
+        hasEditor: message.hasEditor,
+        wrapWithCalc: message.wrapWithCalc,
+        file: message.file,
+        line: message.line,
+      };
+      render();
+      break;
+    case 'load':
+      domainMax = fitDomain(Number(message.fields.vmax));
+      editing = {
+        file: message.file,
+        line: message.line,
+        current: message.current,
+        wrapWithCalc: message.wrapWithCalc,
+      };
+      setFields(message.fields);
+      // A loaded value replaces the numbers, also the one with the focus (Open Generator focuses it first).
+      for (const id of fieldIds) {
+        if (inputs[id].value !== message.fields[id]) {
+          inputs[id].value = message.fields[id];
+          if (document.activeElement === inputs[id]) {
+            inputs[id].select();
+          }
+        }
+      }
+      break;
+    case 'targetLost':
+      if (editing) {
+        editing.current = '';
+        render();
+      }
+      break;
+    case 'updated':
+      if (editing) {
+        editing.current = message.current;
+        render();
+      }
+      break;
+    case 'editEnded':
+      editing = undefined;
+      render();
+      break;
+    case 'focusField':
+      inputs.min.focus();
+      inputs.min.select();
+      break;
+    case 'copied':
+      el.copyLabel.textContent = strings.copied;
+      el.copy.title = strings.copied;
+      el.copy.classList.add('is-done');
+      clearTimeout(copiedTimer);
+      copiedTimer = setTimeout(() => {
+        el.copyLabel.textContent = strings.copy;
+        el.copy.title = strings.copy;
+        el.copy.classList.remove('is-done');
+      }, 1500);
+      break;
+  }
+});
+
+render();
+vscode.postMessage({ type: 'ready' });

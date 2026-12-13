@@ -1,0 +1,9 @@
+# build output
+out/
+dist/
+
+# tooling
+node_modules/
+.vscode-test/
+*.vsix
+.DS_Store

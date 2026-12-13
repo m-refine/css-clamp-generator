@@ -1,0 +1,19 @@
+{
+  "extension.description": "通过侧边栏面板生成流式 CSS clamp() 值，悬停时可查看，之后也可以再次编辑。",
+  "command.openGenerator": "打开生成器",
+  "command.edit": "编辑光标处的 clamp()",
+  "view.generator": "生成器",
+  "config.wrapWithCalc": "何时用 calc() 包裹 clamp() 的首选值。",
+  "config.wrapWithCalc.auto": "仅在 Less 文件中用 calc() 包裹首选值。否则 Less 会计算 `rem + vw`，导致值出错。",
+  "config.wrapWithCalc.always": "始终用 calc() 包裹首选值。",
+  "config.wrapWithCalc.never": "不用 calc() 包裹首选值。",
+  "config.defaultMinSize": "最小视口宽度下的默认尺寸（像素）。",
+  "config.defaultMaxSize": "最大视口宽度下的默认尺寸（像素）。",
+  "config.defaultMinViewport": "尺寸开始变化的默认视口宽度（像素）。",
+  "config.defaultMaxViewport": "尺寸停止变化的默认视口宽度（像素）。",
+  "config.rootFontSize": "相当于 1rem 的像素大小。以 px 表示的尺寸会除以该值。",
+  "config.unit": "clamp() 中流式部分的单位。",
+  "config.unit.vw": "随视口宽度变化。",
+  "config.unit.vi": "随视口的行内尺寸变化。",
+  "config.unit.cqi": "随最近容器的行内尺寸变化（容器查询）。"
+}
