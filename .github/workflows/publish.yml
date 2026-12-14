@@ -17,6 +17,7 @@ permissions:
 jobs:
   marketplace:
     name: Publish to the VS Code Marketplace
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -59,8 +60,11 @@ jobs:
       - name: Publish to Open VSX
         env:
           REGISTRATION_CODE: ${{ inputs.ovsx-registration-code }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          if [ -n "$REGISTRATION_CODE" ]; then
+          if [ -n "$OVSX_PAT" ]; then
+            npx ovsx@1.5.0 publish
+          elif [ -n "$REGISTRATION_CODE" ]; then
             npx ovsx@1.5.0 publish --trusted-publishing --registrationCode "$REGISTRATION_CODE"
           else
             npx ovsx@1.5.0 publish --trusted-publishing
