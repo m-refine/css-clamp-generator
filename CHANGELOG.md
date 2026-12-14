@@ -1,6 +1,10 @@
 # Changelog
 
-## [1.0.0] - Unreleased
+## [1.0.1] - 2026-12-14
+
+- Tightened the gap between SIZE and WIDTH in the `clamp()` hover.
+
+## [1.0.0] - 2026-12-13
 
 The first release.
 
