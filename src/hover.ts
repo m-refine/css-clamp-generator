@@ -31,13 +31,19 @@ export class ClampHoverProvider implements vscode.HoverProvider {
     // Min sits left of the arrow and max right of it, so no MIN/MAX heading is needed.
     const span = (from: string, to: string) => [strong(from) + gap(2), muted('→') + gap(2), strong(to)];
     const label = (text: string) => text + gap(4);
-    // Sizes are whole pixels like the panel's. The rem goes on its own row beneath, so each
-    // label lines up with the px values it names.
+    // Sizes are whole pixels like the panel's. Each rem sits on a second line in its px cell,
+    // so it stays close to its px while the WIDTH row keeps the normal row spacing. Cells
+    // align to the middle, so the label and arrow get an empty second line to stay level
+    // with the px values.
+    const secondLine = (first: string, second = gap(1)) => `${first}<br>${second}`;
+    const [fromCell, arrow, toCell] = span(`${Math.round(fromSize)}px`, `${Math.round(toSize)}px`);
     const table = [
-      row(label(vscode.l10n.t('SIZE')), ...span(`${Math.round(fromSize)}px`, `${Math.round(toSize)}px`)),
-      row('', muted(pxToRem(fromSize, rootFontSize)), '', muted(pxToRem(toSize, rootFontSize))),
-      // A blank row keeps the size and the width apart.
-      row(gap(1), '', '', ''),
+      row(
+        secondLine(label(vscode.l10n.t('SIZE'))),
+        secondLine(fromCell, muted(pxToRem(fromSize, rootFontSize))),
+        secondLine(arrow),
+        secondLine(toCell, muted(pxToRem(toSize, rootFontSize))),
+      ),
       row(label(vscode.l10n.t('WIDTH')), ...span(px(fromWidth), px(toWidth))),
     ].join('');
 
