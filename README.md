@@ -42,7 +42,7 @@ To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S*
 
 ## Check and edit a value
 
-![Hovering a clamp() value shows its SIZE and WIDTH](media/hover.png)
+![Hovering a clamp() value shows its sizes and widths](media/hover.png)
 
 Hover a `clamp()` value to see the MIN and MAX of its size and width in px. Sizes in rem are converted with 1rem = `cssClampGenerator.rootFontSize`, and the hover says so below the values.
 
