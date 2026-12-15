@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { clampSummary, codeLensTitle, codeLensTooltip, rangeText } from '../../clampSummary';
+import { clampSummary, codeLensTitle, codeLensTooltip, rangeText, usesRem } from '../../clampSummary';
 
 suite('clampSummary', () => {
   test('writes each range with an en dash and the unit once', () => {
@@ -20,14 +20,20 @@ suite('clampSummary', () => {
   test('the CodeLens shows a size icon and a viewport icon', () => {
     const summary = clampSummary({ fromSize: 16, toSize: 28, fromWidth: 320, toWidth: 1280 }, 'vi', 16, [320, 1280]);
     assert.strictEqual(codeLensTitle(summary), '$(text-size)\u00a016 – 28px\u00a0\u00a0\u00a0$(device-desktop)\u00a0320 – 1280px');
-    assert.strictEqual(codeLensTooltip(summary), 'SIZE 16 – 28px · VIEWPORT 320 – 1280px');
+    assert.strictEqual(codeLensTooltip(summary), 'SIZE 16 – 28px | VIEWPORT 320 – 1280px');
   });
 
   test('container units get the container icon and label', () => {
     for (const unit of ['cqi', 'cqw']) {
       const summary = clampSummary({ fromSize: 16, toSize: 28, fromWidth: 320, toWidth: 1280 }, unit, 16, [320, 1280]);
       assert.strictEqual(codeLensTitle(summary), '$(text-size)\u00a016 – 28px\u00a0\u00a0\u00a0$(layout)\u00a0320 – 1280px');
-      assert.strictEqual(codeLensTooltip(summary), 'SIZE 16 – 28px · CONTAINER 320 – 1280px');
+      assert.strictEqual(codeLensTooltip(summary), 'SIZE 16 – 28px | CONTAINER 320 – 1280px');
     }
+  });
+
+  test('tells a clamp() written in rem from one in px only', () => {
+    assert.strictEqual(usesRem('clamp(1rem, 0.75rem + 0.667vw, 1.25rem)'), true);
+    assert.strictEqual(usesRem('clamp(16px, 12px + 0.667vw, 1.5REM)'), true);
+    assert.strictEqual(usesRem('clamp(16px, 12px + 0.667vw, 20px)'), false);
   });
 });

@@ -40,5 +40,9 @@ export function codeLensTitle(summary: ClampSummary): string {
 }
 
 export function codeLensTooltip(summary: ClampSummary): string {
-  return `SIZE ${summary.size} · ${summary.container ? 'CONTAINER' : 'VIEWPORT'} ${summary.width}`;
+  return `SIZE ${summary.size} | ${summary.container ? 'CONTAINER' : 'VIEWPORT'} ${summary.width}`;
+}
+
+export function usesRem(clampText: string): boolean {
+  return /\drem/i.test(clampText);
 }

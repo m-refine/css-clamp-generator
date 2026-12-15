@@ -99,7 +99,7 @@ suite('Extension', () => {
     assert.ok(!hoverText(hovers).includes('CSS Clamp Generator'));
   });
 
-  test('the hover leaves out the 1rem note when the clamp() has no rem', async () => {
+  test('the hover and the CodeLens leave out the 1rem note when the clamp() has no rem', async () => {
     const editor = await openEditor('a { font-size: clamp(16px, 12px + 0.667vw, 20px); }');
     const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
       'vscode.executeHoverProvider',
@@ -108,6 +108,12 @@ suite('Extension', () => {
     );
     const text = hoverText(hovers);
     assert.ok(text.includes('16 – 20px') && !text.includes('1rem'), text);
+    const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>(
+      'vscode.executeCodeLensProvider',
+      editor.document.uri,
+    );
+    const tooltip = lenses.find((lens) => lens.command?.command === 'cssClampGenerator.edit')?.command?.tooltip;
+    assert.strictEqual(tooltip, 'CSS Clamp Generator\n\nSIZE 16 – 20px | VIEWPORT 600 – 1200px\n\nEdit clamp()');
   });
 
   test('each clamp() on a line gets a CodeLens that opens it for editing', async () => {
@@ -123,7 +129,10 @@ suite('Extension', () => {
       ours.map((lens) => lens.command?.title),
       ['$(text-size)\u00a016 – 20px\u00a0\u00a0\u00a0$(device-desktop)\u00a0600 – 1200px', '$(text-size)\u00a016 – 20px\u00a0\u00a0\u00a0$(layout)\u00a0600 – 1200px'],
     );
-    assert.ok(ours[0].command?.tooltip?.startsWith('CSS Clamp Generator\nSIZE 16 – 20px · VIEWPORT 600 – 1200px'));
+    assert.strictEqual(
+      ours[0].command?.tooltip,
+      'CSS Clamp Generator\n\nSIZE 16 – 20px | VIEWPORT 600 – 1200px\nBased on 1rem = 16px\n\nEdit clamp()',
+    );
   });
 
   test('the settings turn the hover and the CodeLens off', async () => {

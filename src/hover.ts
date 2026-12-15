@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { roundedText } from './clamp';
-import { clampSummary, SIZE_ICON, widthIcon } from './clampSummary';
+import { clampSummary, SIZE_ICON, usesRem, widthIcon } from './clampSummary';
 import { readConfig } from './config';
 import { clampAt } from './documentClamps';
 import { EDIT_COMMAND, editArgs, editCommandUri } from './editArgs';
@@ -32,7 +32,7 @@ export class ClampHoverProvider implements vscode.HoverProvider {
     markdown.isTrusted = { enabledCommands: [EDIT_COMMAND] };
     markdown.appendMarkdown(`<table>${table}</table>\n`);
     // clamp() does not record the base it was made with, so say which one the px values assume.
-    if (/\drem/i.test(clamp.text)) {
+    if (usesRem(clamp.text)) {
       markdown.appendMarkdown(`\n${muted(vscode.l10n.t('Based on 1rem = {0}', `${roundedText(rootFontSize, 2)}px`))}\n`);
     }
     markdown.appendMarkdown(
