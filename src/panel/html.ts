@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { widthName } from '../clampSummary';
 import { inputErrorMessages } from '../messages';
 import { PanelStrings } from './messages';
 
@@ -74,14 +75,14 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
             <line id="graph-probe-line" class="graph__probe" visibility="hidden"></line>
           </svg>
           <span id="cap-values" class="cap cap--values" aria-hidden="true">${t('SIZE')}</span>
-          <span id="cap-viewport" class="cap cap--viewport" aria-hidden="true">${t('WIDTH')}</span>
+          <span id="cap-viewport" class="cap cap--viewport" aria-hidden="true">${widthName(false)}</span>
           <div id="h-vmin" class="bar" tabindex="-1" aria-hidden="true" title="${t('Min width')}"></div>
           <div id="h-vmax" class="bar" tabindex="-1" aria-hidden="true" title="${t('Max width')}"></div>
           <div id="h-min" class="knob" tabindex="-1" aria-hidden="true" title="${t('Minimum size')}"></div>
           <div id="h-max" class="knob" tabindex="-1" aria-hidden="true" title="${t('Maximum size')}"></div>
           <span id="graph-tip" class="tip" aria-hidden="true" hidden></span>
           <span id="graph-probe-dot" class="probe-dot" aria-hidden="true" hidden></span>
-          <span id="graph-probe" class="probe" aria-hidden="true" hidden><span class="probe__name">${t('SIZE')}</span><span class="probe__value"><span id="graph-probe-size"></span><span class="probe__unit">px</span></span><span class="probe__name">${t('WIDTH')}</span><span class="probe__value"><span id="graph-probe-width"></span><span class="probe__unit">px</span></span></span>
+          <span id="graph-probe" class="probe" aria-hidden="true" hidden><span class="probe__name">${t('SIZE')}</span><span class="probe__value"><span id="graph-probe-size"></span><span class="probe__unit">px</span></span><span id="graph-probe-width-name" class="probe__name">${widthName(false)}</span><span class="probe__value"><span id="graph-probe-width"></span><span class="probe__unit">px</span></span></span>
         </div>
         <div class="fields">
           <span class="fields__col fields__col--min" aria-hidden="true">${t('MIN')}</span>
@@ -91,7 +92,7 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
           <span class="fields__cap" aria-hidden="true">${t('MAX')}</span>
           <label class="field field--min-size" data-for="min"><input id="min" class="num field__input" type="number" inputmode="numeric" min="0" step="1" aria-label="${t('Minimum size')}"><span class="field__unit">px</span></label>
           <label class="field field--max-size" data-for="max"><input id="max" class="num field__input" type="number" inputmode="numeric" min="0" step="1" aria-label="${t('Maximum size')}"><span class="field__unit">px</span></label>
-          <span class="fields__row fields__row--width" aria-hidden="true"><span class="glyph glyph--bar"></span><span class="fields__name">${t('WIDTH')}</span></span>
+          <span class="fields__row fields__row--width" aria-hidden="true"><span class="glyph glyph--bar"></span><span id="fields-width-name" class="fields__name">${widthName(false)}</span></span>
           <span class="fields__cap" aria-hidden="true">${t('MIN')}</span>
           <span class="fields__cap" aria-hidden="true">${t('MAX')}</span>
           <label class="field field--min-width" data-for="vmin"><input id="vmin" class="num field__input" type="number" inputmode="numeric" min="0" step="1" aria-label="${t('Min width')}"><span class="field__unit">px</span></label>

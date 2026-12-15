@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { clampSummary, codeLensTitle, codeLensTooltip, rangeText, usesRem } from '../../clampSummary';
+import { clampSummary, codeLensTitle, codeLensTooltip, isContainerUnit, rangeText, usesRem, widthName } from '../../clampSummary';
 
 suite('clampSummary', () => {
   test('writes each range with an en dash and the unit once', () => {
@@ -28,6 +28,15 @@ suite('clampSummary', () => {
       const summary = clampSummary({ fromSize: 16, toSize: 28, fromWidth: 320, toWidth: 1280 }, unit, 16, [320, 1280]);
       assert.strictEqual(codeLensTitle(summary), '$(text-size)\u00a016 – 28px\u00a0\u00a0\u00a0$(layout)\u00a0320 – 1280px');
       assert.strictEqual(codeLensTooltip(summary), 'SIZE 16 – 28px | CONTAINER 320 – 1280px');
+    }
+  });
+
+  test('names the width after the unit: VIEWPORT for vw and vi, CONTAINER for cq units', () => {
+    for (const unit of ['vw', 'vi', 'svw', 'lvw', 'dvw', 'svi', 'lvi', 'dvi']) {
+      assert.strictEqual(widthName(isContainerUnit(unit)), 'VIEWPORT', unit);
+    }
+    for (const unit of ['cqi', 'cqw']) {
+      assert.strictEqual(widthName(isContainerUnit(unit)), 'CONTAINER', unit);
     }
   });
 

@@ -13,6 +13,14 @@ export const CONTAINER_ICON = 'layout';
 // CodeLens lays its label out with flexbox, which drops ordinary spaces next to icons.
 const NBSP = '\u00a0';
 
+export function isContainerUnit(unit: string): boolean {
+  return unit.startsWith('cq');
+}
+
+export function widthName(container: boolean): string {
+  return container ? 'CONTAINER' : 'VIEWPORT';
+}
+
 export function rangeText(from: string, to: string): string {
   return `${from} – ${to}`;
 }
@@ -27,7 +35,7 @@ export function clampSummary(
   return {
     size: rangeText(String(Math.round(input.fromSize)), `${Math.round(input.toSize)}px`),
     width: rangeText(roundedText(fromWidth, 2), `${roundedText(toWidth, 2)}px`),
-    container: unit.startsWith('cq'),
+    container: isContainerUnit(unit),
   };
 }
 
@@ -40,7 +48,7 @@ export function codeLensTitle(summary: ClampSummary): string {
 }
 
 export function codeLensTooltip(summary: ClampSummary): string {
-  return `SIZE ${summary.size} | ${summary.container ? 'CONTAINER' : 'VIEWPORT'} ${summary.width}`;
+  return `SIZE ${summary.size} | ${widthName(summary.container)} ${summary.width}`;
 }
 
 export function usesRem(clampText: string): boolean {
