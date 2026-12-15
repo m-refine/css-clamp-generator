@@ -36,6 +36,5 @@
   "MIN": "MIN",
   "MAX": "MAX",
   "Based on 1rem = {0}": "1rem = {0} で換算",
-  "SIZE": "SIZE",
-  "WIDTH": "WIDTH"
+  "SIZE": "SIZE"
 }

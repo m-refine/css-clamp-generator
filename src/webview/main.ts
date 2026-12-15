@@ -1,4 +1,5 @@
 import { ClampSpec, FluidUnit, roundedText, buildClamp, validateInput } from '../clamp';
+import { isContainerUnit, widthName } from '../clampSummary';
 import { FromPanel, PanelFields, PanelStrings, ToPanel } from '../panel/messages';
 
 interface VsCodeApi {
@@ -59,6 +60,8 @@ const el = {
   probeDot: byId<HTMLElement>('graph-probe-dot'),
   probeSize: byId<HTMLElement>('graph-probe-size'),
   probeWidth: byId<HTMLElement>('graph-probe-width'),
+  probeWidthName: byId<HTMLElement>('graph-probe-width-name'),
+  fieldsWidthName: byId<HTMLElement>('fields-width-name'),
 };
 /** The four numbers of the curve, each with its handle on the graph. */
 type CurveKey = 'min' | 'max' | 'vmin' | 'vmax';
@@ -228,6 +231,12 @@ function render(): void {
   }
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === f.unit));
+  }
+  const name = widthName(isContainerUnit(f.unit));
+  for (const label of [el.capViewport, el.probeWidthName, el.fieldsWidthName]) {
+    if (label.textContent !== name) {
+      label.textContent = name;
+    }
   }
 
   const input = currentInput(f);
