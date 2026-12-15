@@ -7,7 +7,8 @@ Build fluid CSS `clamp()` values without leaving VS Code. Pick two sizes and two
 ## Features
 
 - **Generator panel**: set the sizes and widths on a graph or in the fields, and insert the value at the cursor. Open it from the keyboard with **Ctrl+Alt+C** (**⌃⌘C** on Mac).
-- **Hover**: point at a `clamp()` value to see its SIZE and WIDTH in px and rem.
+- **Hover**: point at a `clamp()` value to see its size and width in px.
+- **CodeLens**: a line above each `clamp()` value shows its sizes and widths. Click it to edit the value.
 - **Edit later**: put the cursor in a `clamp()` value and the panel loads it. Change it and replace it in place.
 - **vw, vi or cqi**: scale with the viewport (`vi` is its inline size), or with the container for container queries.
 - **Any file**: CSS, SCSS, Less, Sass, Stylus, and styles inside HTML, Vue, Svelte or JSX.
@@ -43,11 +44,15 @@ To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S*
 
 ![Hovering a clamp() value shows its SIZE and WIDTH](media/hover.png)
 
-Hover a `clamp()` value to see the MIN and MAX of its SIZE (in px, with rem below) and WIDTH. The px sizes use 1rem = `cssClampGenerator.rootFontSize`.
+Hover a `clamp()` value to see the MIN and MAX of its size and width in px. Sizes in rem are converted with 1rem = `cssClampGenerator.rootFontSize`, and the hover says so below the values.
+
+The same sizes and widths also show as a CodeLens above the line of each `clamp()` value, with an icon for the size and one for the viewport (or the container, for `cq*` units). Several values on one line get one CodeLens each.
+
+Click the CodeLens to edit the value. To hide it, run **CSS Clamp Generator: Toggle CodeLens** or turn off `cssClampGenerator.showCodeLens`. It also follows `editor.codeLens`. To hide the hover, turn off `cssClampGenerator.showHover`.
 
 To change a value:
 
-1. Put the cursor inside it. The panel switches to **Edit mode**, loads the values and shows the file and line. You can also click **Edit clamp()** in the hover, or run **CSS Clamp Generator: Edit clamp() at Cursor**.
+1. Put the cursor inside it. The panel switches to **Edit mode**, loads the values and shows the file and line. You can also click **Edit clamp()** in the hover, click the CodeLens above it, or run **CSS Clamp Generator: Edit clamp() at Cursor**.
 2. Change the values in the panel.
 3. Click **Replace value**. The `clamp()` in the file is replaced.
 
@@ -81,6 +86,8 @@ Change this with `cssClampGenerator.wrapWithCalc`.
 | `cssClampGenerator.rootFontSize` | `16` | The pixel size that equals 1rem. |
 | `cssClampGenerator.unit` | `vw` | The unit of the fluid part: `vw`, `vi` or `cqi`. |
 | `cssClampGenerator.wrapWithCalc` | `auto` | When to wrap the fluid part in `calc()`: `auto` (Less only), `always` or `never`. |
+| `cssClampGenerator.showCodeLens` | `true` | Show the sizes and widths of each `clamp()` value as a CodeLens above its line. |
+| `cssClampGenerator.showHover` | `true` | Show the sizes and widths when you hover a `clamp()` value. |
 
 To use other defaults in one project, put them in `.vscode/settings.json`:
 

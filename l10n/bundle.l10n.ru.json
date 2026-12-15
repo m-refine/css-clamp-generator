@@ -33,7 +33,7 @@
   "Increase": "Увеличить",
   "Decrease": "Уменьшить",
   "Size and width": "Размер и ширина",
-  "1rem = {0}": "1rem = {0}",
+  "Based on 1rem = {0}": "Исходя из 1rem = {0}",
   "SIZE": "SIZE",
   "WIDTH": "WIDTH",
   "MIN": "MIN",
