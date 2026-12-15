@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] - 2026-12-16
+
+- A CodeLens above each `clamp()` value shows its sizes and widths, with an icon for the size and one for the viewport (or the container, for `cq*` units). Click it to edit the value. Several values on one line get one CodeLens each.
+- The hover shows the same icons in place of the SIZE and WIDTH labels and drops the rem row. When the value uses rem, a note under the values says "Based on 1rem = 16px".
+- The panel calls the width VIEWPORT, or CONTAINER for `cq*` units, on the graph, in the pointer readout and in the fields.
+- New settings: `cssClampGenerator.showCodeLens` and `cssClampGenerator.showHover`. The CodeLens also follows `editor.codeLens`.
+- New command: **CSS Clamp Generator: Toggle CodeLens**.
+
 ## [1.0.1] - 2026-12-14
 
 - Tightened the gap between SIZE and WIDTH in the `clamp()` hover.
