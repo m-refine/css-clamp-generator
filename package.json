@@ -96,11 +96,13 @@
         "cssClampGenerator.showCodeLens": {
           "type": "boolean",
           "default": true,
+          "scope": "window",
           "markdownDescription": "%config.showCodeLens%"
         },
         "cssClampGenerator.showHover": {
           "type": "boolean",
           "default": true,
+          "scope": "window",
           "description": "%config.showHover%"
         }
       }
