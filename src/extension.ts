@@ -27,7 +27,12 @@ export function activate(context: vscode.ExtensionContext) {
     }),
     vscode.commands.registerCommand('cssClampGenerator.toggleCodeLens', () => {
       const config = vscode.workspace.getConfiguration('cssClampGenerator');
-      return config.update('showCodeLens', !config.get<boolean>('showCodeLens', true), vscode.ConfigurationTarget.Global);
+      // A workspace value wins over the user one, so it is the one to flip.
+      const target =
+        config.inspect<boolean>('showCodeLens')?.workspaceValue === undefined
+          ? vscode.ConfigurationTarget.Global
+          : vscode.ConfigurationTarget.Workspace;
+      return config.update('showCodeLens', !config.get<boolean>('showCodeLens', true), target);
     }),
     vscode.languages.registerHoverProvider(ALL_DOCUMENTS, new ClampHoverProvider()),
     codeLens,
