@@ -2,6 +2,7 @@
   "extension.description": "通过侧边栏面板生成流式 CSS clamp() 值，悬停时可查看，之后也可以再次编辑。",
   "command.openGenerator": "打开生成器",
   "command.edit": "编辑光标处的 clamp()",
+  "command.toggleCodeLens": "切换 CodeLens",
   "view.generator": "生成器",
   "config.wrapWithCalc": "何时用 calc() 包裹 clamp() 的首选值。",
   "config.wrapWithCalc.auto": "仅在 Less 文件中用 calc() 包裹首选值。否则 Less 会计算 `rem + vw`，导致值出错。",
@@ -15,5 +16,7 @@
   "config.unit": "clamp() 中流式部分的单位。",
   "config.unit.vw": "随视口宽度变化。",
   "config.unit.vi": "随视口的行内尺寸变化。",
-  "config.unit.cqi": "随最近容器的行内尺寸变化（容器查询）。"
+  "config.unit.cqi": "随最近容器的行内尺寸变化（容器查询）。",
+  "config.showCodeLens": "在每个 `clamp()` 值所在行的上方以 CodeLens 显示尺寸和宽度。单击即可编辑该值。还需要启用 `#editor.codeLens#`。",
+  "config.showHover": "悬停在 clamp() 值上时显示尺寸和宽度。"
 }

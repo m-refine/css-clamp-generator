@@ -2,6 +2,7 @@
   "extension.description": "Generate fluid CSS clamp() values from a sidebar panel, check them on hover and edit them later.",
   "command.openGenerator": "Open Generator",
   "command.edit": "Edit clamp() at Cursor",
+  "command.toggleCodeLens": "Toggle CodeLens",
   "view.generator": "Generator",
   "config.wrapWithCalc": "When to wrap the preferred value of clamp() in calc().",
   "config.wrapWithCalc.auto": "Wrap the preferred value in calc() only in Less files. Less evaluates `rem + vw` otherwise and breaks the value.",
@@ -15,5 +16,7 @@
   "config.unit": "Unit of the fluid part of clamp().",
   "config.unit.vw": "Scale with the viewport width.",
   "config.unit.vi": "Scale with the inline size of the viewport.",
-  "config.unit.cqi": "Scale with the inline size of the nearest container (container queries)."
+  "config.unit.cqi": "Scale with the inline size of the nearest container (container queries).",
+  "config.showCodeLens": "Show the sizes and widths of each `clamp()` value as a CodeLens above its line. Click it to edit the value. CodeLens also needs `#editor.codeLens#`.",
+  "config.showHover": "Show the sizes and widths of a clamp() value when you hover it."
 }

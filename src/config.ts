@@ -6,6 +6,8 @@ export interface ClampConfig extends ClampDefaults {
   toSize: number;
   calcMode: CalcMode;
   unit: FluidUnit;
+  showHover: boolean;
+  showCodeLens: boolean;
 }
 
 export function readConfig(scope?: vscode.ConfigurationScope): ClampConfig {
@@ -18,5 +20,7 @@ export function readConfig(scope?: vscode.ConfigurationScope): ClampConfig {
     rootFontSize: config.get<number>('rootFontSize', 16),
     calcMode: config.get<CalcMode>('wrapWithCalc', 'auto'),
     unit: FLUID_UNITS.find((unit) => unit === config.get<string>('unit')) ?? 'vw',
+    showHover: config.get<boolean>('showHover', true),
+    showCodeLens: config.get<boolean>('showCodeLens', true),
   };
 }

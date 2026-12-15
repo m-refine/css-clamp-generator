@@ -2,6 +2,7 @@
   "extension.description": "CSS の clamp() ジェネレーター。サイドバーのパネルや選択した数値から可変の値を作り、ホバーで内容を確認し、あとから編集できます。",
   "command.openGenerator": "ジェネレーターを開く",
   "command.edit": "カーソル位置の clamp() を編集",
+  "command.toggleCodeLens": "CodeLens の表示を切り替え",
   "view.generator": "ジェネレーター",
   "config.wrapWithCalc": "clamp() の中央の値を calc() で囲むかどうか。",
   "config.wrapWithCalc.auto": "Less ファイルのときだけ calc() で囲みます。Less は囲まないと `rem + vw` を計算してしまい、値が壊れます。",
@@ -15,5 +16,7 @@
   "config.unit": "clamp() の可変部分の単位。",
   "config.unit.vw": "ビューポートの幅に合わせて変化します。",
   "config.unit.vi": "ビューポートのインラインサイズに合わせて変化します。",
-  "config.unit.cqi": "最も近いコンテナのインラインサイズに合わせて変化します（コンテナクエリ）。"
+  "config.unit.cqi": "最も近いコンテナのインラインサイズに合わせて変化します（コンテナクエリ）。",
+  "config.showCodeLens": "各 `clamp()` の値のサイズと幅を、その行の上に CodeLens で表示します。クリックすると値を編集できます。`#editor.codeLens#` も有効にしておく必要があります。",
+  "config.showHover": "clamp() の値にホバーしたとき、サイズと幅を表示します。"
 }

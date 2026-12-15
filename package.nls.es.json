@@ -2,6 +2,7 @@
   "extension.description": "Genera valores fluidos de CSS clamp() desde un panel lateral, compruébalos al pasar el cursor y edítalos más tarde.",
   "command.openGenerator": "Abrir generador",
   "command.edit": "Editar clamp() en el cursor",
+  "command.toggleCodeLens": "Alternar CodeLens",
   "view.generator": "Generador",
   "config.wrapWithCalc": "Cuándo envolver el valor preferido de clamp() en calc().",
   "config.wrapWithCalc.auto": "Envolver el valor preferido en calc() solo en archivos Less. De lo contrario, Less evalúa `rem + vw` y rompe el valor.",
@@ -15,5 +16,7 @@
   "config.unit": "Unidad de la parte fluida de clamp().",
   "config.unit.vw": "Cambia con el ancho del viewport.",
   "config.unit.vi": "Cambia con el tamaño en línea del viewport.",
-  "config.unit.cqi": "Cambia con el tamaño en línea del contenedor más cercano (container queries)."
+  "config.unit.cqi": "Cambia con el tamaño en línea del contenedor más cercano (container queries).",
+  "config.showCodeLens": "Muestra los tamaños y anchos de cada valor `clamp()` como CodeLens encima de su línea. Haz clic en él para editar el valor. También debe estar activado `#editor.codeLens#`.",
+  "config.showHover": "Muestra los tamaños y anchos de un valor clamp() al pasar el puntero sobre él."
 }

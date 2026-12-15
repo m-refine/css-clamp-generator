@@ -33,7 +33,7 @@
   "Increase": "增加",
   "Decrease": "减少",
   "Size and width": "尺寸与宽度",
-  "1rem = {0}": "1rem = {0}",
+  "Based on 1rem = {0}": "按 1rem = {0} 换算",
   "SIZE": "SIZE",
   "WIDTH": "WIDTH",
   "MIN": "MIN",
