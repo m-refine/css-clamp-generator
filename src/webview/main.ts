@@ -372,7 +372,8 @@ function sizeAtWidth(input: ClampSpec, w: number): number {
 
 /** At the pointer's width: a line down to the axis, a dot on the curve, and the size and width beside the dot. */
 function placeProbe(g: Geometry, input: ClampSpec): void {
-  const shown = probeX !== undefined && active.drag === undefined && lastValid !== undefined;
+  const shown =
+    probeX !== undefined && active.drag === undefined && lastValid !== undefined && g.widthAt(probeX) >= 0;
   el.probe.hidden = !shown;
   el.probeDot.hidden = !shown;
   el.probeLine.setAttribute('visibility', shown ? 'visible' : 'hidden');
@@ -548,8 +549,7 @@ function dragHandle(
 }
 
 function sizeFromPointer(y: number, g: Geometry): string {
-  const inside = Math.min(Math.max(y, 9), g.height - PLOT_BOTTOM);
-  return num(Math.min(Math.max(snap(g.sizeAt(inside)), 1), 999));
+  return num(Math.min(Math.max(snap(g.sizeAt(y)), 1), 999));
 }
 
 dragHandle('min', (x, y, g) => update('min', sizeFromPointer(y, g)));
