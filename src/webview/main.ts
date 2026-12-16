@@ -38,7 +38,6 @@ const el = {
   insertLabel: byId<HTMLElement>('insert-label'),
   copy: byId<HTMLButtonElement>('copy'),
   copyLabel: byId<HTMLElement>('copy-label'),
-  body: byId<HTMLElement>('body'),
   graph: byId<HTMLElement>('graph'),
   svg: byId<SVGSVGElement>('graph-svg'),
   area: byId<SVGPolygonElement>('graph-area'),
@@ -99,9 +98,13 @@ let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 /** Space kept free above the curve for the value tip, and below it for the axis and the width handles. */
 const PLOT_TOP = 22;
 const PLOT_BOTTOM = 22;
+/** Room between the curve's ends and the plot's edges: under the low end, enough to clear the width grips. */
+const CURVE_TOP = 6;
+const CURVE_BOTTOM = 30;
 /** The height a width handle reacts over: its grip (24px, ending 10px under the axis) and a little above it. */
 const BAR_HEIGHT = 34;
-/** The widest viewport the graph shows; it stays put while a handle is dragged. */
+/** The narrowest and widest viewport the graph shows; they stay put while a handle is dragged. */
+let domainMin = 0;
 let domainMax = 0;
 /** The size range the graph shows while a handle is dragged, so the curve does not rescale under the pointer. */
 let frozenSizes: [number, number] | undefined;
@@ -130,27 +133,22 @@ function currentInput(f: PanelFields): ClampSpec {
   };
 }
 
-/** The graph spans 0 to a width a little past the maximum viewport. */
-function fitDomain(toWidth: number): number {
-  const fitted = Math.ceil((toWidth * 1.25) / 100) * 100;
-  return Number.isFinite(fitted) ? Math.max(200, fitted) : 200;
-}
+/** The same margin on both sides of the two viewports, as a share of the span between them. */
+const DOMAIN_MARGIN = 0.5;
 
-/** Keeps the domain as it is unless the maximum viewport no longer sits comfortably inside it. */
-function refitDomain(toWidth: number): void {
-  if (!Number.isFinite(toWidth) || toWidth <= 0) {
+function fitDomain(fromWidth: number, toWidth: number): void {
+  if (!Number.isFinite(fromWidth) || !Number.isFinite(toWidth) || toWidth <= fromWidth) {
     return;
   }
-  if (domainMax === 0 || toWidth > domainMax * 0.88 || toWidth < domainMax * 0.5) {
-    domainMax = fitDomain(toWidth);
-  }
+  const margin = (toWidth - fromWidth) * DOMAIN_MARGIN;
+  domainMin = fromWidth - margin;
+  domainMax = toWidth + margin;
 }
 
 function sizeRange(input: ClampSpec): [number, number] {
   const lo = Math.min(input.fromSize, input.toSize);
   const hi = Math.max(input.fromSize, input.toSize);
-  const pad = Math.max((hi - lo) * 0.5, 6);
-  return [Math.max(0, lo - pad), hi + pad];
+  return lo === hi ? [Math.max(0, lo - 6), hi + 6] : [lo, hi];
 }
 
 interface Geometry {
@@ -167,15 +165,18 @@ function geometry(input: ClampSpec): Geometry {
   const width = el.graph.clientWidth;
   const height = el.graph.clientHeight;
   const sizes = frozenSizes ?? sizeRange(input);
-  const plot = height - PLOT_TOP - PLOT_BOTTOM;
+  const top = PLOT_TOP + CURVE_TOP;
+  const bottom = height - PLOT_BOTTOM - CURVE_BOTTOM;
+  const plot = bottom - top;
+  const span = domainMax - domainMin;
   return {
     width,
     height,
     sizes,
-    X: (w) => (w / domainMax) * width,
-    Y: (size) => PLOT_TOP + plot - ((size - sizes[0]) / (sizes[1] - sizes[0])) * plot,
-    widthAt: (x) => (x / width) * domainMax,
-    sizeAt: (y) => sizes[0] + ((PLOT_TOP + plot - y) / plot) * (sizes[1] - sizes[0]),
+    X: (w) => ((w - domainMin) / span) * width,
+    Y: (size) => bottom - ((size - sizes[0]) / (sizes[1] - sizes[0])) * plot,
+    widthAt: (x) => domainMin + (x / width) * span,
+    sizeAt: (y) => sizes[0] + ((bottom - y) / plot) * (sizes[1] - sizes[0]),
   };
 }
 
@@ -262,7 +263,7 @@ function render(): void {
     lastValid = input;
     // A drag keeps the scale it started with; the domain is refitted when the pointer is released.
     if (!frozenSizes) {
-      refitDomain(input.toWidth);
+      fitDomain(input.fromWidth, input.toWidth);
     }
     el.output.textContent = outputFor(input, f);
   } else {
@@ -298,7 +299,7 @@ function renderGraph(input: ClampSpec): void {
   el.svg.setAttribute('viewBox', `0 0 ${g.width} ${g.height}`);
 
   const curve = [
-    [0, a],
+    [domainMin, a],
     [fromWidth, a],
     [toWidth, b],
     [domainMax, b],
@@ -536,7 +537,7 @@ function dragHandle(
       handle.removeEventListener('pointerup', onEnd);
       handle.removeEventListener('pointercancel', onEnd);
       frozenSizes = undefined;
-      refitDomain(lastValid?.toWidth ?? 0);
+      fitDomain(lastValid?.fromWidth ?? NaN, lastValid?.toWidth ?? NaN);
       render();
       inputs[key].select();
     };
@@ -547,7 +548,8 @@ function dragHandle(
 }
 
 function sizeFromPointer(y: number, g: Geometry): string {
-  return num(Math.min(Math.max(snap(g.sizeAt(y)), 1), 999));
+  const inside = Math.min(Math.max(y, 9), g.height - PLOT_BOTTOM);
+  return num(Math.min(Math.max(snap(g.sizeAt(inside)), 1), 999));
 }
 
 dragHandle('min', (x, y, g) => update('min', sizeFromPointer(y, g)));
@@ -660,7 +662,7 @@ el.stepper.addEventListener('click', (event) => {
   update(id, value);
 });
 window.addEventListener('resize', render);
-el.body.addEventListener('scroll', placeStepper);
+document.addEventListener('scroll', placeStepper, true);
 new ResizeObserver(() => render()).observe(el.graph);
 
 for (const id of fieldIds) {
@@ -716,7 +718,7 @@ window.addEventListener('message', (event: MessageEvent<ToPanel>) => {
       render();
       break;
     case 'load':
-      domainMax = fitDomain(Number(message.fields.vmax));
+      fitDomain(Number(message.fields.vmin), Number(message.fields.vmax));
       editing = {
         file: message.file,
         line: message.line,
