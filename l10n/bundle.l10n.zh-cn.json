@@ -23,6 +23,8 @@
   "Set the min viewport between 0 and the max viewport.": "最小视口宽度请设在 0 与最大视口宽度之间。",
   "Unit": "单位",
   "Replace value": "替换值",
+  "Reset to defaults": "恢复默认值",
+  "Revert changes": "还原更改",
   "{0} at {1}, {2} at {3}": "宽度 {1} 时为 {0}，宽度 {3} 时为 {2}",
   "Insert mode": "插入模式",
   "Edit mode": "编辑模式",

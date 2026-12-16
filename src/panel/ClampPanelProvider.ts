@@ -60,6 +60,9 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
       }),
       vscode.workspace.onDidChangeConfiguration((event) => {
         if (event.affectsConfiguration('cssClampGenerator')) {
+          if (this.ready) {
+            this.postDefaults();
+          }
           this.postContext();
         }
       }),
@@ -169,20 +172,24 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
     });
   }
 
+  private postDefaults(): void {
+    const config = readConfig(this.targetEditor()?.document.uri);
+    const defaults: PanelFields = {
+      min: String(config.fromSize),
+      max: String(config.toSize),
+      vmin: String(config.fromWidth),
+      vmax: String(config.toWidth),
+      base: String(config.rootFontSize),
+      unit: config.unit,
+    };
+    this.post({ type: 'init', defaults });
+  }
+
   private async receive(message: FromPanel): Promise<void> {
     switch (message.type) {
       case 'ready': {
-        const config = readConfig(this.targetEditor()?.document.uri);
-        const defaults: PanelFields = {
-          min: String(config.fromSize),
-          max: String(config.toSize),
-          vmin: String(config.fromWidth),
-          vmax: String(config.toWidth),
-          base: String(config.rootFontSize),
-          unit: config.unit,
-        };
         this.ready = true;
-        this.post({ type: 'init', defaults });
+        this.postDefaults();
         this.postContext();
         if (this.pendingLoad) {
           this.post(this.pendingLoad);
@@ -383,11 +390,27 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
     if (!value) {
       return;
     }
-    await editor.edit((builder) => {
+    const { document } = editor;
+    const ranges = editor.selections
+      .map((selection) => ({ start: document.offsetAt(selection.start), end: document.offsetAt(selection.end) }))
+      .sort((a, b) => a.start - b.start);
+    const applied = await editor.edit((builder) => {
       for (const selection of editor.selections) {
         builder.replace(selection, value);
       }
     });
+    if (!applied) {
+      return;
+    }
+    let shift = 0;
+    const ends = ranges.map(({ start, end }) => {
+      const offset = start + shift + value.length;
+      shift += value.length - (end - start);
+      return document.positionAt(offset);
+    });
+    const shown = await vscode.window.showTextDocument(document, editor.viewColumn);
+    shown.selections = ends.map((position) => new vscode.Selection(position, position));
+    shown.revealRange(new vscode.Range(ends[0], ends[0]));
   }
 
   private async copy(input: ClampSpec, unit: FluidUnit, wrapWithCalc = false): Promise<void> {

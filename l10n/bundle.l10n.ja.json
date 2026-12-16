@@ -23,6 +23,8 @@
   "Set the min viewport between 0 and the max viewport.": "ビューポートの最小幅は、0 以上で最大幅より小さい値にしてください。",
   "Unit": "単位",
   "Replace value": "値を置き換え",
+  "Reset to defaults": "既定値に戻す",
+  "Revert changes": "編集前の値に戻す",
   "{0} at {1}, {2} at {3}": "幅 {1} で {0}、幅 {3} で {2}",
   "Insert mode": "挿入モード",
   "Edit mode": "編集モード",

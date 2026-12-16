@@ -114,13 +114,10 @@ p {
 
 /* The number whose handle the pointer is on: a 2px frame in the handle's color, with a light wash inside. */
 .field--min-size,
-.field--max-size {
-  --link: var(--accent);
-}
-
+.field--max-size,
 .field--min-width,
 .field--max-width {
-  --link: var(--vscode-foreground);
+  --link: var(--accent);
 }
 
 .field.is-linked {
@@ -710,6 +707,39 @@ p {
   cursor: pointer;
 }
 
+.reset {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.reset[hidden] {
+  display: none;
+}
+
+.reset:hover:not(:disabled) {
+  background: var(--vscode-toolbar-hoverBackground);
+  color: var(--vscode-foreground);
+}
+
+.reset:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.reset:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
 .copy:hover:not(:disabled) {
   background: var(--vscode-toolbar-hoverBackground);
   color: var(--vscode-foreground);
@@ -725,7 +755,8 @@ p {
   outline-offset: -1px;
 }
 
-.copy__svg {
+.copy__svg,
+.reset__svg {
   width: 14px;
   height: 14px;
   fill: none;

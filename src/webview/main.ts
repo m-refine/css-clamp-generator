@@ -10,6 +10,7 @@ interface VsCodeApi {
 
 interface SavedState {
   fields: PanelFields;
+  draft?: PanelFields;
 }
 
 declare function acquireVsCodeApi(): VsCodeApi;
@@ -38,6 +39,7 @@ const el = {
   insertLabel: byId<HTMLElement>('insert-label'),
   copy: byId<HTMLButtonElement>('copy'),
   copyLabel: byId<HTMLElement>('copy-label'),
+  reset: byId<HTMLButtonElement>('reset'),
   graph: byId<HTMLElement>('graph'),
   svg: byId<SVGSVGElement>('graph-svg'),
   area: byId<SVGPolygonElement>('graph-area'),
@@ -80,7 +82,8 @@ function fitWidth(input: HTMLInputElement): void {
 const active: { hover?: CurveKey; focus?: CurveKey; drag?: CurveKey } = {};
 const unitButtons = [byId<HTMLButtonElement>('unit-vw'), byId<HTMLButtonElement>('unit-vi'), byId<HTMLButtonElement>('unit-cqi')];
 
-let fields: PanelFields | undefined = vscode.getState()?.fields;
+const saved = vscode.getState();
+let fields: PanelFields | undefined = saved?.draft ?? saved?.fields;
 // State saved before the unit field existed takes the configured unit once the extension sends it.
 let savedWithoutUnit = fields !== undefined && !fields.unit;
 if (fields && savedWithoutUnit) {
@@ -91,8 +94,11 @@ let context: { hasEditor: boolean; wrapWithCalc: boolean; file?: string; line?: 
   wrapWithCalc: false,
 };
 let editing:
-  | { file: string; line: number; current: string; wrapWithCalc: boolean }
+  | { file: string; line: number; current: string; wrapWithCalc: boolean; saved?: PanelFields }
   | undefined;
+let sent: PanelFields | undefined;
+let draft: PanelFields | undefined;
+let defaults: PanelFields | undefined;
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Space kept free above the curve for the value tip, and below it for the axis and the width handles. */
@@ -183,9 +189,26 @@ function geometry(input: ClampSpec): Geometry {
 function setFields(next: PanelFields, save = true): void {
   fields = next;
   if (save) {
-    vscode.setState({ fields });
+    vscode.setState({ fields, draft });
   }
   render();
+}
+
+function replaceFields(next: PanelFields): void {
+  fitDomain(Number(next.vmin), Number(next.vmax));
+  setFields(next);
+  for (const id of fieldIds) {
+    if (inputs[id].value !== next[id]) {
+      inputs[id].value = next[id];
+      if (document.activeElement === inputs[id]) {
+        inputs[id].select();
+      }
+    }
+  }
+}
+
+function sameFields(a: PanelFields, b: PanelFields): boolean {
+  return fieldIds.every((id) => Number(a[id]) === Number(b[id])) && a.unit === b.unit;
 }
 
 /** The clamp() the fields stand for: Update keeps a calc() that is already there, so this is what it would write. */
@@ -258,6 +281,12 @@ function render(): void {
   el.insertLabel.textContent = editing ? strings.update : strings.insert;
   el.insert.disabled = Boolean(error) || (!editing && !context.hasEditor) || unchanged(f);
   el.copy.disabled = Boolean(error);
+  const resetTo = editing ? editing.saved : defaults;
+  const resetLabel = editing ? strings.revertChanges : strings.resetDefaults;
+  el.reset.hidden = !editing && !defaults;
+  el.reset.disabled = !resetTo || sameFields(f, resetTo);
+  el.reset.title = resetLabel;
+  el.reset.setAttribute('aria-label', resetLabel);
 
   if (!error) {
     lastValid = input;
@@ -681,7 +710,14 @@ for (const button of unitButtons) {
 
 el.insert.addEventListener('click', () => {
   if (fields) {
+    sent = editing ? fields : undefined;
     vscode.postMessage({ type: editing ? 'update' : 'insert', input: currentInput(fields), unit: fields.unit });
+  }
+});
+el.reset.addEventListener('click', () => {
+  const resetTo = editing ? editing.saved : defaults;
+  if (resetTo) {
+    replaceFields(resetTo);
   }
 });
 el.copy.addEventListener('click', () => {
@@ -699,6 +735,7 @@ window.addEventListener('message', (event: MessageEvent<ToPanel>) => {
   const message = event.data;
   switch (message.type) {
     case 'init':
+      defaults = message.defaults;
       if (!fields) {
         setFields(message.defaults);
       } else if (savedWithoutUnit) {
@@ -718,40 +755,43 @@ window.addEventListener('message', (event: MessageEvent<ToPanel>) => {
       render();
       break;
     case 'load':
-      fitDomain(Number(message.fields.vmin), Number(message.fields.vmax));
+      if (!editing) {
+        draft = fields;
+      }
       editing = {
         file: message.file,
         line: message.line,
         current: message.current,
         wrapWithCalc: message.wrapWithCalc,
+        saved: message.current ? message.fields : undefined,
       };
-      setFields(message.fields);
-      // A loaded value replaces the numbers, also the one with the focus (Open Generator focuses it first).
-      for (const id of fieldIds) {
-        if (inputs[id].value !== message.fields[id]) {
-          inputs[id].value = message.fields[id];
-          if (document.activeElement === inputs[id]) {
-            inputs[id].select();
-          }
-        }
-      }
+      replaceFields(message.fields);
       break;
     case 'targetLost':
       if (editing) {
         editing.current = '';
+        editing.saved = undefined;
         render();
       }
       break;
     case 'updated':
       if (editing) {
         editing.current = message.current;
+        editing.saved = sent;
         render();
       }
       break;
-    case 'editEnded':
+    case 'editEnded': {
       editing = undefined;
-      render();
+      const restored = draft;
+      draft = undefined;
+      if (restored) {
+        replaceFields(restored);
+      } else {
+        render();
+      }
       break;
+    }
     case 'focusField':
       inputs.min.focus();
       inputs.min.select();
