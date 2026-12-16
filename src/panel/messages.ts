@@ -16,6 +16,8 @@ export interface PanelStrings {
   graphLabel: string;
   insert: string;
   update: string;
+  resetDefaults: string;
+  revertChanges: string;
   insertMode: string;
   editMode: string;
   /** The mode shown while there is no editor to insert into. */

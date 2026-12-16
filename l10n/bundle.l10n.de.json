@@ -23,6 +23,8 @@
   "Set the min viewport between 0 and the max viewport.": "Setzen Sie den min. Viewport zwischen 0 und den max. Viewport.",
   "Unit": "Einheit",
   "Replace value": "Wert ersetzen",
+  "Reset to defaults": "Auf Standardwerte zurücksetzen",
+  "Revert changes": "Änderungen rückgängig machen",
   "{0} at {1}, {2} at {3}": "{0} bei {1}, {2} bei {3}",
   "Insert mode": "Einfügemodus",
   "Edit mode": "Bearbeitungsmodus",

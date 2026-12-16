@@ -23,6 +23,8 @@
   "Set the min viewport between 0 and the max viewport.": "Задайте мин. вьюпорт в диапазоне от 0 до макс. вьюпорта.",
   "Unit": "Единица",
   "Replace value": "Заменить значение",
+  "Reset to defaults": "Сбросить к значениям по умолчанию",
+  "Revert changes": "Отменить изменения",
   "{0} at {1}, {2} at {3}": "{0} при {1}, {2} при {3}",
   "Insert mode": "Режим вставки",
   "Edit mode": "Режим редактирования",

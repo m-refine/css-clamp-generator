@@ -23,6 +23,8 @@
   "Set the min viewport between 0 and the max viewport.": "Min. görünüm alanını 0 ile maks. görünüm alanı arasında ayarlayın.",
   "Unit": "Birim",
   "Replace value": "Değeri değiştir",
+  "Reset to defaults": "Varsayılanlara sıfırla",
+  "Revert changes": "Değişiklikleri geri al",
   "{0} at {1}, {2} at {3}": "{1} genişlikte {0}, {3} genişlikte {2}",
   "Insert mode": "Ekleme modu",
   "Edit mode": "Düzenleme modu",

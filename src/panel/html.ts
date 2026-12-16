@@ -23,6 +23,8 @@ export function panelStrings(): PanelStrings {
     graphLabel: vscode.l10n.t('{0} at {1}, {2} at {3}'),
     insert: vscode.l10n.t('Insert at cursor'),
     update: vscode.l10n.t('Replace value'),
+    resetDefaults: vscode.l10n.t('Reset to defaults'),
+    revertChanges: vscode.l10n.t('Revert changes'),
     insertMode: vscode.l10n.t('Insert mode'),
     editMode: vscode.l10n.t('Edit mode'),
     idleMode: vscode.l10n.t('Standby'),
@@ -57,6 +59,9 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
       <section class="section" aria-labelledby="curve-heading">
         <div class="section__head">
           <h2 id="curve-heading">${t('Size and width')}</h2>
+          <button id="reset" class="reset" type="button" title="${t('Reset to defaults')}" aria-label="${t('Reset to defaults')}" hidden>
+            <svg class="reset__svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3.3 2v2.7H6"/></svg>
+          </button>
         </div>
         <div id="graph" class="graph">
           <svg id="graph-svg" class="graph__svg" aria-hidden="true">
@@ -140,7 +145,7 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
       </div>
       <button id="insert" class="button button--primary" type="button" data-action="insert">
         <svg class="button__svg" data-for="insert" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
-        <svg class="button__svg" data-for="update" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5l2 2M3 13l.6-2.6 7-7 2 2-7 7L3 13z"/></svg>
+        <svg class="button__svg" data-for="update" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8"/><path d="M13 10.5H3.5M6 8l-2.5 2.5L6 13"/></svg>
         <span id="insert-label">${t('Insert at cursor')}</span>
       </button>
     </footer>

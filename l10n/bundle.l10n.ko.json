@@ -23,6 +23,8 @@
   "Set the min viewport between 0 and the max viewport.": "최소 뷰포트는 0 이상, 최대 뷰포트 미만으로 설정해 주세요.",
   "Unit": "단위",
   "Replace value": "값 바꾸기",
+  "Reset to defaults": "기본값으로 재설정",
+  "Revert changes": "변경 내용 되돌리기",
   "{0} at {1}, {2} at {3}": "너비 {1}에서 {0}, 너비 {3}에서 {2}",
   "Insert mode": "삽입 모드",
   "Edit mode": "편집 모드",

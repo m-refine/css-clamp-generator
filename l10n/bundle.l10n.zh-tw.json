@@ -23,6 +23,8 @@
   "Set the min viewport between 0 and the max viewport.": "最小視埠寬度請設在 0 與最大視埠寬度之間。",
   "Unit": "單位",
   "Replace value": "取代值",
+  "Reset to defaults": "還原為預設值",
+  "Revert changes": "還原變更",
   "{0} at {1}, {2} at {3}": "寬度 {1} 時為 {0}，寬度 {3} 時為 {2}",
   "Insert mode": "插入模式",
   "Edit mode": "編輯模式",
