@@ -139,22 +139,33 @@ function currentInput(f: PanelFields): ClampSpec {
   };
 }
 
-/** The same margin on both sides of the two viewports, as a share of the span between them. */
-const DOMAIN_MARGIN = 0.5;
+/**
+ * Both axes follow the real proportions, centered on the plot: the gap between the two widths is their share of
+ * 1.5 times the larger width (kept between 20% and 70% of the graph), and the rise is the size change's share of
+ * 0.75 times the larger size.
+ */
+const WIDTH_SCALE = 1.5;
+const MIN_WIDTH_SHARE = 0.2;
+const MAX_WIDTH_SHARE = 0.7;
+const SIZE_SCALE = 0.75;
 
 function fitDomain(fromWidth: number, toWidth: number): void {
   if (!Number.isFinite(fromWidth) || !Number.isFinite(toWidth) || toWidth <= fromWidth) {
     return;
   }
-  const margin = (toWidth - fromWidth) * DOMAIN_MARGIN;
-  domainMin = fromWidth - margin;
-  domainMax = toWidth + margin;
+  const share = Math.min(Math.max((toWidth - fromWidth) / (toWidth * WIDTH_SCALE), MIN_WIDTH_SHARE), MAX_WIDTH_SHARE);
+  const span = (toWidth - fromWidth) / share;
+  const mid = (fromWidth + toWidth) / 2;
+  domainMin = mid - span / 2;
+  domainMax = mid + span / 2;
 }
 
 function sizeRange(input: ClampSpec): [number, number] {
   const lo = Math.min(input.fromSize, input.toSize);
   const hi = Math.max(input.fromSize, input.toSize);
-  return lo === hi ? [Math.max(0, lo - 6), hi + 6] : [lo, hi];
+  const span = Math.max(hi * SIZE_SCALE, hi - lo, 1);
+  const mid = (lo + hi) / 2;
+  return [mid - span / 2, mid + span / 2];
 }
 
 interface Geometry {
