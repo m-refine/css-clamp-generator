@@ -2,7 +2,6 @@
   "extension.description": "Akışkan CSS clamp() değerlerini kenar çubuğu panelinden oluşturun, üzerine gelerek kontrol edin ve sonra düzenleyin.",
   "command.openGenerator": "Oluşturucuyu aç",
   "command.edit": "İmlecin olduğu yerdeki clamp() değerini düzenle",
-  "command.toggleCodeLens": "CodeLens'i Aç/Kapat",
   "view.generator": "Oluşturucu",
   "config.wrapWithCalc": "clamp() içindeki tercih edilen değerin ne zaman calc() ile sarılacağı.",
   "config.wrapWithCalc.auto": "Tercih edilen değeri yalnızca Less dosyalarında calc() ile sarar. Aksi halde Less `rem + vw` ifadesini hesaplar ve değeri bozar.",
@@ -17,6 +16,8 @@
   "config.unit.vw": "Görünüm alanı genişliğine göre değişir.",
   "config.unit.vi": "Görünüm alanının satır içi boyutuna göre değişir.",
   "config.unit.cqi": "En yakın kapsayıcının satır içi boyutuna göre değişir (container queries).",
-  "config.showCodeLens": "Her `clamp()` değerinin boyutlarını ve genişliklerini satırının üstünde CodeLens olarak gösterir. Değeri düzenlemek için üzerine tıklayın. `#editor.codeLens#` de açık olmalıdır.",
-  "config.showHover": "Bir clamp() değerinin üzerine gelindiğinde boyutları ve genişlikleri gösterir."
+  "config.display": "Her `clamp()` değerinin boyutlarının ve genişliklerinin nerede gösterileceği.",
+  "config.display.codeLens": "Satırının üstünde CodeLens olarak. Değeri düzenlemek için üzerine tıklayın. `#editor.codeLens#` da açık olmalıdır.",
+  "config.display.hover": "Değerin üzerine gelindiğinde.",
+  "config.display.off": "Gösterme."
 }

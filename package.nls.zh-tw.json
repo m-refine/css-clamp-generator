@@ -2,7 +2,6 @@
   "extension.description": "透過側邊欄面板產生流體 CSS clamp() 值，滑鼠停留時可查看，之後也能再次編輯。",
   "command.openGenerator": "開啟產生器",
   "command.edit": "編輯游標處的 clamp()",
-  "command.toggleCodeLens": "切換 CodeLens",
   "view.generator": "產生器",
   "config.wrapWithCalc": "何時用 calc() 包住 clamp() 的偏好值。",
   "config.wrapWithCalc.auto": "僅在 Less 檔案中用 calc() 包住偏好值。否則 Less 會計算 `rem + vw`，導致值出錯。",
@@ -17,6 +16,8 @@
   "config.unit.vw": "隨視埠寬度變化。",
   "config.unit.vi": "隨視埠的行內尺寸變化。",
   "config.unit.cqi": "隨最近容器的行內尺寸變化（容器查詢）。",
-  "config.showCodeLens": "在每個 `clamp()` 值所在行的上方以 CodeLens 顯示大小與寬度。點按即可編輯該值。也需要啟用 `#editor.codeLens#`。",
-  "config.showHover": "將滑鼠停留在 clamp() 值上時顯示大小與寬度。"
+  "config.display": "在哪裡顯示每個 `clamp()` 值的大小與寬度。",
+  "config.display.codeLens": "在所在行的上方以 CodeLens 顯示。點按即可編輯該值。也需要啟用 `#editor.codeLens#`。",
+  "config.display.hover": "將滑鼠停留在值上時顯示。",
+  "config.display.off": "不顯示。"
 }

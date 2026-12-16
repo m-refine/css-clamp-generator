@@ -2,7 +2,6 @@
   "extension.description": "사이드바 패널에서 유동적인 CSS clamp() 값을 만들고, 마우스를 올려 확인하고, 나중에 다시 편집합니다.",
   "command.openGenerator": "생성기 열기",
   "command.edit": "커서 위치의 clamp() 편집",
-  "command.toggleCodeLens": "CodeLens 표시 전환",
   "view.generator": "생성기",
   "config.wrapWithCalc": "clamp()의 선호 값을 calc()로 감쌀 시점입니다.",
   "config.wrapWithCalc.auto": "Less 파일에서만 선호 값을 calc()로 감쌉니다. 그렇지 않으면 Less가 `rem + vw`를 계산해 값이 깨집니다.",
@@ -17,6 +16,8 @@
   "config.unit.vw": "뷰포트 너비에 맞춰 변합니다.",
   "config.unit.vi": "뷰포트의 인라인 크기에 맞춰 변합니다.",
   "config.unit.cqi": "가장 가까운 컨테이너의 인라인 크기에 맞춰 변합니다(컨테이너 쿼리).",
-  "config.showCodeLens": "각 `clamp()` 값의 크기와 너비를 해당 줄 위에 CodeLens로 표시합니다. 클릭하면 값을 편집할 수 있습니다. `#editor.codeLens#`도 켜져 있어야 합니다.",
-  "config.showHover": "clamp() 값에 마우스를 올리면 크기와 너비를 표시합니다."
+  "config.display": "각 `clamp()` 값의 크기와 너비를 표시할 위치입니다.",
+  "config.display.codeLens": "해당 줄 위에 CodeLens로 표시합니다. 클릭하면 값을 편집할 수 있습니다. `#editor.codeLens#`도 켜져 있어야 합니다.",
+  "config.display.hover": "값에 마우스를 올리면 표시합니다.",
+  "config.display.off": "표시하지 않습니다."
 }

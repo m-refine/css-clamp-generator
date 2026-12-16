@@ -18,6 +18,12 @@ async function openEditor(content: string, language = 'css'): Promise<vscode.Tex
   return vscode.window.showTextDocument(document);
 }
 
+function setDisplay(display: string | undefined): Thenable<void> {
+  return vscode.workspace
+    .getConfiguration('cssClampGenerator')
+    .update('display', display, vscode.ConfigurationTarget.Global);
+}
+
 function hoverText(hovers: vscode.Hover[]): string {
   return hovers
     .flatMap((hover) => hover.contents)
@@ -30,84 +36,93 @@ suite('Extension', () => {
 
   teardown(() => vscode.commands.executeCommand('workbench.action.closeAllEditors'));
 
-  test('hovering clamp() shows the sizes per viewport', async () => {
-    const editor = await openEditor('a { font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem); }');
-    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
-      'vscode.executeHoverProvider',
-      editor.document.uri,
-      new vscode.Position(0, 20),
-    );
-    const text = hoverText(hovers);
-    assert.ok(text.includes('<td>600 – 1200px</td>'), text);
-    assert.ok(text.includes('<td>16 – 20px</td>') && !text.includes('<b>') && !text.includes('1 – 1.25rem'), text);
-    assert.ok(text.includes('command:cssClampGenerator.edit'), text);
-    assert.ok(text.indexOf('Based on 1rem = 16px') < text.indexOf('---'), text);
-    assert.ok(text.includes('codicon-text-size') && text.includes('codicon-device-desktop'), text);
-  });
+  suite('Hover', () => {
+    suiteSetup(() => setDisplay('hover'));
+    suiteTeardown(() => setDisplay(undefined));
 
-  test('the hover follows edits to the document', async () => {
-    const editor = await openEditor('a { font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem); }');
-    const hover = async () =>
-      hoverText(
-        await vscode.commands.executeCommand<vscode.Hover[]>(
-          'vscode.executeHoverProvider',
-          editor.document.uri,
-          new vscode.Position(0, 20),
-        ),
-      );
-    assert.ok((await hover()).includes('<td>16 – 20px</td>'));
-    await editor.edit((builder) =>
-      builder.replace(new vscode.Range(0, 15, 0, 54), 'clamp(1.25rem, 0.75rem + 1.333vw, 1.75rem)'),
-    );
-    const text = await hover();
-    assert.ok(text.includes('<td>20 – 28px</td>'), text);
-  });
-
-  test('hovering a clamp() split over lines by a formatter', async () => {
-    // How Prettier writes a clamp() that does not fit on one line.
-    const editor = await openEditor(
-      ':root {\n  --font-size-section-heading-large: clamp(\n    1rem,\n    0.75rem + 0.667vw,\n    1.25rem\n  );\n}\n',
-    );
-    for (const position of [new vscode.Position(1, 40), new vscode.Position(3, 8), new vscode.Position(5, 2)]) {
+    test('hovering clamp() shows the sizes per viewport', async () => {
+      const editor = await openEditor('a { font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem); }');
       const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
         'vscode.executeHoverProvider',
         editor.document.uri,
-        position,
+        new vscode.Position(0, 20),
       );
       const text = hoverText(hovers);
-      assert.ok(text.includes('<td>16 – 20px</td>'), `line ${position.line}: ${text}`);
-    }
+      assert.ok(text.includes('<td>600 – 1200px</td>'), text);
+      assert.ok(text.includes('<td>16 – 20px</td>') && !text.includes('<b>') && !text.includes('1 – 1.25rem'), text);
+      assert.ok(text.includes('command:cssClampGenerator.edit'), text);
+      assert.ok(text.indexOf('Based on 1rem = 16px') < text.indexOf('---'), text);
+      assert.ok(text.includes('codicon-text-size') && text.includes('codicon-device-desktop'), text);
+    });
+
+    test('the hover follows edits to the document', async () => {
+      const editor = await openEditor('a { font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem); }');
+      const hover = async () =>
+        hoverText(
+          await vscode.commands.executeCommand<vscode.Hover[]>(
+            'vscode.executeHoverProvider',
+            editor.document.uri,
+            new vscode.Position(0, 20),
+          ),
+        );
+      assert.ok((await hover()).includes('<td>16 – 20px</td>'));
+      await editor.edit((builder) =>
+        builder.replace(new vscode.Range(0, 15, 0, 54), 'clamp(1.25rem, 0.75rem + 1.333vw, 1.75rem)'),
+      );
+      const text = await hover();
+      assert.ok(text.includes('<td>20 – 28px</td>'), text);
+    });
+
+    test('hovering a clamp() split over lines by a formatter', async () => {
+      // How Prettier writes a clamp() that does not fit on one line.
+      const editor = await openEditor(
+        ':root {\n  --font-size-section-heading-large: clamp(\n    1rem,\n    0.75rem + 0.667vw,\n    1.25rem\n  );\n}\n',
+      );
+      for (const position of [new vscode.Position(1, 40), new vscode.Position(3, 8), new vscode.Position(5, 2)]) {
+        const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+          'vscode.executeHoverProvider',
+          editor.document.uri,
+          position,
+        );
+        const text = hoverText(hovers);
+        assert.ok(text.includes('<td>16 – 20px</td>'), `line ${position.line}: ${text}`);
+      }
+    });
+
+    test('hovering a cqi clamp() shows the container icon', async () => {
+      const editor = await openEditor('a { font-size: clamp(1rem, 0.75rem + 0.667cqi, 1.25rem); }');
+      const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+        'vscode.executeHoverProvider',
+        editor.document.uri,
+        new vscode.Position(0, 20),
+      );
+      assert.ok(hoverText(hovers).includes('codicon-layout'), hoverText(hovers));
+    });
+
+    test('hovering another clamp() shows nothing from this extension', async () => {
+      const editor = await openEditor('a { font-size: clamp(1rem, 2vw, 3rem); }');
+      const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+        'vscode.executeHoverProvider',
+        editor.document.uri,
+        new vscode.Position(0, 20),
+      );
+      assert.ok(!hoverText(hovers).includes('CSS Clamp Generator'));
+    });
+
+    test('the hover leaves out the 1rem note when the clamp() has no rem', async () => {
+      const editor = await openEditor('a { font-size: clamp(16px, 12px + 0.667vw, 20px); }');
+      const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+        'vscode.executeHoverProvider',
+        editor.document.uri,
+        new vscode.Position(0, 20),
+      );
+      const text = hoverText(hovers);
+      assert.ok(text.includes('16 – 20px') && !text.includes('1rem'), text);
+    });
   });
 
-  test('hovering a cqi clamp() shows the container icon', async () => {
-    const editor = await openEditor('a { font-size: clamp(1rem, 0.75rem + 0.667cqi, 1.25rem); }');
-    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
-      'vscode.executeHoverProvider',
-      editor.document.uri,
-      new vscode.Position(0, 20),
-    );
-    assert.ok(hoverText(hovers).includes('codicon-layout'), hoverText(hovers));
-  });
-
-  test('hovering another clamp() shows nothing from this extension', async () => {
-    const editor = await openEditor('a { font-size: clamp(1rem, 2vw, 3rem); }');
-    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
-      'vscode.executeHoverProvider',
-      editor.document.uri,
-      new vscode.Position(0, 20),
-    );
-    assert.ok(!hoverText(hovers).includes('CSS Clamp Generator'));
-  });
-
-  test('the hover and the CodeLens leave out the 1rem note when the clamp() has no rem', async () => {
+  test('the CodeLens leaves out the 1rem note when the clamp() has no rem', async () => {
     const editor = await openEditor('a { font-size: clamp(16px, 12px + 0.667vw, 20px); }');
-    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
-      'vscode.executeHoverProvider',
-      editor.document.uri,
-      new vscode.Position(0, 20),
-    );
-    const text = hoverText(hovers);
-    assert.ok(text.includes('16 – 20px') && !text.includes('1rem'), text);
     const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>(
       'vscode.executeCodeLensProvider',
       editor.document.uri,
@@ -135,26 +150,28 @@ suite('Extension', () => {
     );
   });
 
-  test('the settings turn the hover and the CodeLens off', async () => {
+  test('the display setting shows the CodeLens, the hover or neither', async () => {
     const editor = await openEditor('a { font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem); }');
-    const config = vscode.workspace.getConfiguration('cssClampGenerator');
-    await config.update('showHover', false, vscode.ConfigurationTarget.Global);
-    await vscode.commands.executeCommand('cssClampGenerator.toggleCodeLens');
-    try {
+    const shown = async () => {
       const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
         'vscode.executeHoverProvider',
         editor.document.uri,
         new vscode.Position(0, 20),
       );
-      assert.ok(!hoverText(hovers).includes('16 – 20px'));
       const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>(
         'vscode.executeCodeLensProvider',
         editor.document.uri,
       );
-      assert.strictEqual(lenses.length, 0);
+      return { hover: hoverText(hovers).includes('16 – 20px'), codeLens: lenses.length > 0 };
+    };
+    assert.deepStrictEqual(await shown(), { hover: false, codeLens: true });
+    try {
+      await setDisplay('hover');
+      assert.deepStrictEqual(await shown(), { hover: true, codeLens: false });
+      await setDisplay('off');
+      assert.deepStrictEqual(await shown(), { hover: false, codeLens: false });
     } finally {
-      await config.update('showHover', undefined, vscode.ConfigurationTarget.Global);
-      await config.update('showCodeLens', undefined, vscode.ConfigurationTarget.Global);
+      await setDisplay(undefined);
     }
   });
 

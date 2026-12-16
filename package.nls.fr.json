@@ -2,7 +2,6 @@
   "extension.description": "Générez des valeurs CSS clamp() fluides depuis un panneau latéral, vérifiez-les au survol et modifiez-les plus tard.",
   "command.openGenerator": "Ouvrir le générateur",
   "command.edit": "Modifier clamp() au curseur",
-  "command.toggleCodeLens": "Afficher/masquer le CodeLens",
   "view.generator": "Générateur",
   "config.wrapWithCalc": "Quand entourer la valeur préférée de clamp() avec calc().",
   "config.wrapWithCalc.auto": "Entoure la valeur préférée avec calc() uniquement dans les fichiers Less. Sinon, Less évalue `rem + vw` et casse la valeur.",
@@ -17,6 +16,8 @@
   "config.unit.vw": "Varie avec la largeur du viewport.",
   "config.unit.vi": "Varie avec la taille en ligne du viewport.",
   "config.unit.cqi": "Varie avec la taille en ligne du conteneur le plus proche (container queries).",
-  "config.showCodeLens": "Affiche les tailles et largeurs de chaque valeur `clamp()` dans un CodeLens au-dessus de sa ligne. Cliquez dessus pour modifier la valeur. `#editor.codeLens#` doit aussi être activé.",
-  "config.showHover": "Affiche les tailles et largeurs d'une valeur clamp() au survol."
+  "config.display": "Où afficher les tailles et largeurs de chaque valeur `clamp()`.",
+  "config.display.codeLens": "Dans un CodeLens au-dessus de sa ligne. Cliquez dessus pour modifier la valeur. `#editor.codeLens#` doit aussi être activé.",
+  "config.display.hover": "Au survol de la valeur.",
+  "config.display.off": "Ne pas les afficher."
 }
