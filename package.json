@@ -93,17 +93,21 @@
           "default": "vw",
           "description": "%config.unit%"
         },
-        "cssClampGenerator.showCodeLens": {
-          "type": "boolean",
-          "default": true,
+        "cssClampGenerator.display": {
+          "type": "string",
+          "enum": [
+            "codeLens",
+            "hover",
+            "off"
+          ],
+          "markdownEnumDescriptions": [
+            "%config.display.codeLens%",
+            "%config.display.hover%",
+            "%config.display.off%"
+          ],
+          "default": "codeLens",
           "scope": "window",
-          "markdownDescription": "%config.showCodeLens%"
-        },
-        "cssClampGenerator.showHover": {
-          "type": "boolean",
-          "default": true,
-          "scope": "window",
-          "description": "%config.showHover%"
+          "markdownDescription": "%config.display%"
         }
       }
     },
@@ -135,11 +139,6 @@
       {
         "command": "cssClampGenerator.edit",
         "title": "%command.edit%",
-        "category": "CSS Clamp Generator"
-      },
-      {
-        "command": "cssClampGenerator.toggleCodeLens",
-        "title": "%command.toggleCodeLens%",
         "category": "CSS Clamp Generator"
       }
     ],

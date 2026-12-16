@@ -10,8 +10,8 @@ const muted = (text: string) => `<span style="color:var(--vscode-descriptionFore
 
 export class ClampHoverProvider implements vscode.HoverProvider {
   provideHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
-    const { rootFontSize, fromWidth: configuredMin, toWidth: configuredMax, showHover } = readConfig(document.uri);
-    if (!showHover) {
+    const { rootFontSize, fromWidth: configuredMin, toWidth: configuredMax, display } = readConfig(document.uri);
+    if (display !== 'hover') {
       return undefined;
     }
     const clamp = clampAt(document, position, rootFontSize);

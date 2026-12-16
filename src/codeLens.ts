@@ -15,8 +15,8 @@ export class ClampCodeLensProvider implements vscode.CodeLensProvider, vscode.Di
   });
 
   provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
-    const { rootFontSize, fromWidth, toWidth, showCodeLens } = readConfig(document.uri);
-    if (!showCodeLens) {
+    const { rootFontSize, fromWidth, toWidth, display } = readConfig(document.uri);
+    if (display !== 'codeLens') {
       return [];
     }
     return documentClamps(document, rootFontSize).map((clamp) => {

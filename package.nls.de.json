@@ -2,7 +2,6 @@
   "extension.description": "Erzeugen Sie fließende CSS-clamp()-Werte in einem Seitenleisten-Panel, prüfen Sie sie per Hover und bearbeiten Sie sie später.",
   "command.openGenerator": "Generator öffnen",
   "command.edit": "clamp() am Cursor bearbeiten",
-  "command.toggleCodeLens": "CodeLens ein-/ausblenden",
   "view.generator": "Generator",
   "config.wrapWithCalc": "Wann der bevorzugte Wert von clamp() in calc() eingeschlossen wird.",
   "config.wrapWithCalc.auto": "Den bevorzugten Wert nur in Less-Dateien in calc() einschließen. Sonst wertet Less `rem + vw` aus und zerstört den Wert.",
@@ -17,6 +16,8 @@
   "config.unit.vw": "Skaliert mit der Viewport-Breite.",
   "config.unit.vi": "Skaliert mit der Inline-Größe des Viewports.",
   "config.unit.cqi": "Skaliert mit der Inline-Größe des nächsten Containers (Container Queries).",
-  "config.showCodeLens": "Zeigt Größen und Breiten jedes `clamp()`-Werts als CodeLens über seiner Zeile an. Ein Klick darauf bearbeitet den Wert. `#editor.codeLens#` muss ebenfalls aktiviert sein.",
-  "config.showHover": "Zeigt Größen und Breiten eines clamp()-Werts beim Daraufzeigen an."
+  "config.display": "Wo Größen und Breiten jedes `clamp()`-Werts angezeigt werden.",
+  "config.display.codeLens": "Als CodeLens über seiner Zeile. Ein Klick darauf bearbeitet den Wert. `#editor.codeLens#` muss ebenfalls aktiviert sein.",
+  "config.display.hover": "Beim Daraufzeigen auf den Wert.",
+  "config.display.off": "Nicht anzeigen."
 }

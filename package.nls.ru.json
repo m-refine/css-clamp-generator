@@ -2,7 +2,6 @@
   "extension.description": "Создавайте плавные значения CSS clamp() на боковой панели, проверяйте их при наведении и редактируйте позже.",
   "command.openGenerator": "Открыть генератор",
   "command.edit": "Изменить clamp() у курсора",
-  "command.toggleCodeLens": "Переключить CodeLens",
   "view.generator": "Генератор",
   "config.wrapWithCalc": "Когда оборачивать предпочтительное значение clamp() в calc().",
   "config.wrapWithCalc.auto": "Оборачивать предпочтительное значение в calc() только в файлах Less. Иначе Less вычислит `rem + vw` и испортит значение.",
@@ -17,6 +16,8 @@
   "config.unit.vw": "Меняется вместе с шириной вьюпорта.",
   "config.unit.vi": "Меняется вместе с inline-размером вьюпорта.",
   "config.unit.cqi": "Меняется вместе с inline-размером ближайшего контейнера (container queries).",
-  "config.showCodeLens": "Показывать размеры и ширины каждого значения `clamp()` в CodeLens над его строкой. Щелчок открывает значение для редактирования. Также должен быть включён `#editor.codeLens#`.",
-  "config.showHover": "Показывать размеры и ширины значения clamp() при наведении."
+  "config.display": "Где показывать размеры и ширины каждого значения `clamp()`.",
+  "config.display.codeLens": "В CodeLens над его строкой. Щелчок открывает значение для редактирования. Также должен быть включён `#editor.codeLens#`.",
+  "config.display.hover": "При наведении на значение.",
+  "config.display.off": "Не показывать."
 }
