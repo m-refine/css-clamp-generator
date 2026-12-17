@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] - 2026-12-17
+
+- The README opens with a short intro and a demo GIF.
+- The extension description, category and keywords are updated.
+
 ## [1.2.0] - 2026-12-17
 
 - One setting, `cssClampGenerator.display`, chooses how `clamp()` values are shown in the editor: `codeLens` (the default), `hover` or `off`. It replaces `cssClampGenerator.showCodeLens` and `cssClampGenerator.showHover`, which are moved to the new setting at startup.
