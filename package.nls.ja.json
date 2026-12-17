@@ -1,5 +1,4 @@
 {
-  "extension.description": "CSS の clamp() ジェネレーター。サイドバーのパネルや選択した数値から可変の値を作り、ホバーで内容を確認し、あとから編集できます。",
   "command.openGenerator": "ジェネレーターを開く",
   "command.edit": "カーソル位置の clamp() を編集",
   "view.generator": "ジェネレーター",

@@ -1,5 +1,4 @@
 {
-  "extension.description": "Создавайте плавные значения CSS clamp() на боковой панели, проверяйте их при наведении и редактируйте позже.",
   "command.openGenerator": "Открыть генератор",
   "command.edit": "Изменить clamp() у курсора",
   "view.generator": "Генератор",

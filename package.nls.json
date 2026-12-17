@@ -1,5 +1,4 @@
 {
-  "extension.description": "Generate fluid CSS clamp() values from a sidebar panel, check them on hover and edit them later.",
   "command.openGenerator": "Open Generator",
   "command.edit": "Edit clamp() at Cursor",
   "view.generator": "Generator",

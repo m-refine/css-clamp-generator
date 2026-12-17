@@ -1,5 +1,4 @@
 {
-  "extension.description": "Erzeugen Sie fließende CSS-clamp()-Werte in einem Seitenleisten-Panel, prüfen Sie sie per Hover und bearbeiten Sie sie später.",
   "command.openGenerator": "Generator öffnen",
   "command.edit": "clamp() am Cursor bearbeiten",
   "view.generator": "Generator",

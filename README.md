@@ -1,13 +1,16 @@
 # CSS Clamp Generator
 
-Build fluid CSS `clamp()` values without leaving VS Code. Pick two sizes and two widths, and CSS Clamp Generator writes the value for you.
+Create and edit fluid CSS `clamp()` values without leaving VS Code.
 
-![The CSS Clamp Generator panel next to a CSS file](media/panel.png)
+- **Stay in your editor.** Set two sizes and two widths on a graph, and insert the `clamp()` at the cursor. No browser tab to switch to.
+- **Read any `clamp()` at a glance.** A CodeLens above each value, or a hover if you prefer, shows its sizes and widths in px. Click it to change the value in place. No more notes like `/* 16px → 28px */`.
+
+![Click the CodeLens above a clamp() value, drag the size on the graph and replace the value](media/demo.gif)
 
 ## Features
 
 - **Generator panel**: set the sizes and widths on a graph or in the fields, and insert the value at the cursor. Open it from the keyboard with **Ctrl+Alt+C** (**⌃⌘C** on Mac).
-- **CodeLens or hover**: a line above each `clamp()` value shows its sizes and widths in px. Click it to edit the value. Or show them when you point at the value instead.
+- **CodeLens or hover, your choice**: see the sizes and widths of each `clamp()` value in px, in a line above it or when you point at it. Click to edit the value.
 - **Edit later**: put the cursor in a `clamp()` value and the panel loads it. Change it and replace it in place.
 - **vw, vi or cqi**: scale with the viewport (`vi` is its inline size), or with the container for container queries.
 - **Any file**: CSS, SCSS, Less, Sass, Stylus, and styles inside HTML, Vue, Svelte or JSX.
@@ -41,11 +44,11 @@ To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S*
 
 ## Check and edit a value
 
-![Hovering a clamp() value shows its sizes and widths](media/hover.png)
-
 A CodeLens above the line of each `clamp()` value shows the MIN and MAX of its size and width in px, with an icon for the size and one for the viewport (or the container, for `cq*` units). Several values on one line get one CodeLens each. Click the CodeLens to edit the value. Sizes in rem are converted with 1rem = `cssClampGenerator.rootFontSize`, and the tooltip says so.
 
 To see them when you hover the value instead, set `cssClampGenerator.display` to `hover`. Set it to `off` to show neither. The CodeLens also follows `editor.codeLens`.
+
+![With display set to hover, pointing at a clamp() value shows its sizes and widths](media/hover.png)
 
 To change a value:
 

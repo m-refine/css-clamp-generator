@@ -1,5 +1,4 @@
 {
-  "extension.description": "通过侧边栏面板生成流式 CSS clamp() 值，悬停时可查看，之后也可以再次编辑。",
   "command.openGenerator": "打开生成器",
   "command.edit": "编辑光标处的 clamp()",
   "view.generator": "生成器",

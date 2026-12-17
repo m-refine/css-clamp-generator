@@ -1,5 +1,4 @@
 {
-  "extension.description": "Générez des valeurs CSS clamp() fluides depuis un panneau latéral, vérifiez-les au survol et modifiez-les plus tard.",
   "command.openGenerator": "Ouvrir le générateur",
   "command.edit": "Modifier clamp() au curseur",
   "view.generator": "Générateur",

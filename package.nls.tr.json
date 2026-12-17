@@ -1,5 +1,4 @@
 {
-  "extension.description": "Akışkan CSS clamp() değerlerini kenar çubuğu panelinden oluşturun, üzerine gelerek kontrol edin ve sonra düzenleyin.",
   "command.openGenerator": "Oluşturucuyu aç",
   "command.edit": "İmlecin olduğu yerdeki clamp() değerini düzenle",
   "view.generator": "Oluşturucu",

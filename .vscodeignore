@@ -13,6 +13,6 @@ node_modules/**
 .editorconfig
 .gitignore
 webpack.config.js
-media/panel.png
 media/hover.png
+media/demo.gif
 CONTRIBUTING.md
