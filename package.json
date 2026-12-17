@@ -21,7 +21,7 @@
     "type": "git",
     "url": "git+https://github.com/m-refine/css-clamp-generator.git"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "engines": {
     "vscode": "^1.93.0"
   },

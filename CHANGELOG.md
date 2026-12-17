@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0] - 2026-12-17
+
+- One setting, `cssClampGenerator.display`, chooses how `clamp()` values are shown in the editor: `codeLens` (the default), `hover` or `off`. It replaces `cssClampGenerator.showCodeLens` and `cssClampGenerator.showHover`, which are moved to the new setting at startup.
+- The **CSS Clamp Generator: Toggle CodeLens** command is removed. Use the `cssClampGenerator.display` setting instead.
+- The panel graph follows the real values: its slope and the gap between the widths scale with the sizes and widths, and the graph stays centered.
+- At 960px and wider the panel lays out in three columns.
+- Insert moves the focus to the editor and puts the cursor at the end of the inserted value.
+- Leaving edit mode brings back the values insert mode had before, instead of keeping the edited `clamp()`'s values.
+- A reset button next to the heading brings back the settings' defaults in insert mode, and the value the file holds in edit mode.
+- The width fields are framed in the accent color, like the size fields.
+- The **Replace value** button uses swap arrows.
+
 ## [1.1.0] - 2026-12-16
 
 - A CodeLens above each `clamp()` value shows its sizes and widths, with an icon for the size and one for the viewport (or the container, for `cq*` units). Click it to edit the value. Several values on one line get one CodeLens each.
