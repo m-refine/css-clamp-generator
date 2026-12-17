@@ -1,19 +1,33 @@
 {
   "name": "css-clamp-generator",
   "displayName": "CSS Clamp Generator",
-  "description": "%extension.description%",
+  "description": "Create and edit fluid CSS clamp() values for responsive typography and spacing without leaving VS Code. See the sizes of every clamp() at a glance.",
   "icon": "media/icon.png",
   "categories": [
+    "Visualization",
     "Other"
   ],
   "keywords": [
     "css",
     "clamp",
+    "clamp generator",
+    "clamp calculator",
     "fluid typography",
+    "fluid type",
+    "fluid font size",
+    "fluid spacing",
     "responsive",
-    "container queries",
+    "responsive typography",
+    "font size",
+    "viewport",
+    "vw",
     "rem",
-    "font size"
+    "container queries",
+    "scss",
+    "sass",
+    "less",
+    "stylus",
+    "codelens"
   ],
   "author": "m-refine",
   "publisher": "m-refine",

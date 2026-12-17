@@ -1,5 +1,4 @@
 {
-  "extension.description": "사이드바 패널에서 유동적인 CSS clamp() 값을 만들고, 마우스를 올려 확인하고, 나중에 다시 편집합니다.",
   "command.openGenerator": "생성기 열기",
   "command.edit": "커서 위치의 clamp() 편집",
   "view.generator": "생성기",

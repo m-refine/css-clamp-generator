@@ -1,5 +1,4 @@
 {
-  "extension.description": "透過側邊欄面板產生流體 CSS clamp() 值，滑鼠停留時可查看，之後也能再次編輯。",
   "command.openGenerator": "開啟產生器",
   "command.edit": "編輯游標處的 clamp()",
   "view.generator": "產生器",
