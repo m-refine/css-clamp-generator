@@ -104,12 +104,6 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
       ],
     };
     view.webview.html = panelHtml(view.webview, this.extensionUri);
-    // The cursor may already be in a clamp() when the panel opens: no selection event comes for it.
-    const active = vscode.window.activeTextEditor;
-    if (active) {
-      // Look again when the timeout runs: focus may have moved to another editor, which follows itself.
-      setTimeout(() => void this.followCursor(vscode.window.activeTextEditor ?? active), 0);
-    }
     view.webview.onDidReceiveMessage((message: FromPanel) => this.receive(message), null, this.disposables);
     // A hidden view loses its page: messages wait until the page says it is ready again.
     view.onDidChangeVisibility(
