@@ -57,12 +57,7 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
   <div class="layout">
     <div id="body" class="layout__body">
       <section class="section" aria-labelledby="curve-heading">
-        <div class="section__head">
-          <h2 id="curve-heading">${t('Size and width')}</h2>
-          <button id="reset" class="reset" type="button" title="${t('Reset to defaults')}" aria-label="${t('Reset to defaults')}" hidden>
-            <svg class="reset__svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3.3 2v2.7H6"/></svg>
-          </button>
-        </div>
+        <h2 id="curve-heading" class="sr-only">${t('Size and width')}</h2>
         <div id="graph" class="graph">
           <svg id="graph-svg" class="graph__svg" aria-hidden="true">
             <defs>
@@ -81,6 +76,9 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
           </svg>
           <span id="cap-values" class="cap cap--values" aria-hidden="true">${t('SIZE')}</span>
           <span id="cap-viewport" class="cap cap--viewport" aria-hidden="true">${widthName(false)}</span>
+          <button id="reset" class="reset" type="button" title="${t('Reset to defaults')}" aria-label="${t('Reset to defaults')}" hidden>
+            <svg class="reset__svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6"/><path d="M3.3 2v2.7H6"/></svg>
+          </button>
           <div id="h-vmin" class="bar" tabindex="-1" aria-hidden="true" title="${t('Min width')}"></div>
           <div id="h-vmax" class="bar" tabindex="-1" aria-hidden="true" title="${t('Max width')}"></div>
           <div id="h-min" class="knob" tabindex="-1" aria-hidden="true" title="${t('Minimum size')}"></div>
