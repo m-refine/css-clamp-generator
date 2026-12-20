@@ -814,7 +814,7 @@ p {
   color: var(--vscode-foreground);
 }
 
-.segmented__item[aria-pressed='true'] {
+.segmented__item[aria-checked='true'] {
   background: var(--vscode-button-background);
   color: var(--vscode-button-foreground);
 }

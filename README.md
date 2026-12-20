@@ -40,6 +40,8 @@ When the values can't make a `clamp()`, the panel tells you which value to chang
 
 **Ctrl+Alt+C** (**⌃⌘C** on Mac) works while you type in an editor. With the cursor in a `clamp()` value, the panel opens in **Edit mode** with that value loaded; anywhere else, it opens ready to insert.
 
+In the panel, **Ctrl+Enter** (**⌘Enter** on Mac) does the same as **Insert at cursor** or **Replace value**, and **Esc** goes back to the editor without inserting or replacing anything.
+
 To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S** on Mac), search for **CSS Clamp Generator: Open Generator** and record the key you want. Change it too if Ctrl+Alt+C types a character on your keyboard layout (AltGr+C, as on Polish keyboards).
 
 ## Check and edit a value
@@ -54,7 +56,7 @@ To change a value:
 
 1. Put the cursor inside it. The panel switches to **Edit mode**, loads the values and shows the file and line. You can also click **Edit clamp()** in the hover, click the CodeLens above it, or run **CSS Clamp Generator: Edit clamp() at Cursor**.
 2. Change the values in the panel.
-3. Click **Replace value**. The `clamp()` in the file is replaced.
+3. Click **Replace value**. The `clamp()` in the file is replaced, and the focus goes back to the editor with the cursor at the end of the value.
 
 Move the cursor out of the value to go back to insert mode. While you keep typing in the file, the panel follows the value you're editing.
 

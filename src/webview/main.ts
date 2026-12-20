@@ -80,6 +80,7 @@ function fitWidth(input: HTMLInputElement): void {
 }
 /** Why a handle shows its value: the pointer is over it or its number, it or its number has the focus, or it is dragged. */
 const active: { hover?: CurveKey; focus?: CurveKey; drag?: CurveKey } = {};
+const insertShortcut = navigator.platform.startsWith('Mac') ? '⌘Enter' : 'Ctrl+Enter';
 const unitButtons = [byId<HTMLButtonElement>('unit-vw'), byId<HTMLButtonElement>('unit-vi'), byId<HTMLButtonElement>('unit-cqi')];
 
 const saved = vscode.getState();
@@ -265,7 +266,9 @@ function render(): void {
     fitWidth(inputs[id]);
   }
   for (const button of unitButtons) {
-    button.setAttribute('aria-pressed', String(button.dataset.unit === f.unit));
+    const selected = button.dataset.unit === f.unit;
+    button.setAttribute('aria-checked', String(selected));
+    button.tabIndex = selected ? 0 : -1;
   }
   const name = widthName(isContainerUnit(f.unit));
   for (const label of [el.capViewport, el.probeWidthName, el.fieldsWidthName]) {
@@ -289,7 +292,9 @@ function render(): void {
     context.file !== undefined && context.line !== undefined ? format(strings.editHint, context.file, String(context.line)) : '';
   el.modeHintEdit.textContent = editing ? format(strings.editHint, editing.file, String(editing.line)) : '';
   el.insert.dataset.action = editing ? 'update' : 'insert';
-  el.insertLabel.textContent = editing ? strings.update : strings.insert;
+  const insertLabel = editing ? strings.update : strings.insert;
+  el.insertLabel.textContent = insertLabel;
+  el.insert.title = `${insertLabel} (${insertShortcut})`;
   el.insert.disabled = Boolean(error) || (!editing && !context.hasEditor) || unchanged(f);
   el.copy.disabled = Boolean(error);
   const resetTo = editing ? editing.saved : defaults;
@@ -715,9 +720,20 @@ for (const id of fieldIds) {
     }
   });
 }
-for (const button of unitButtons) {
+const UNIT_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+unitButtons.forEach((button, index) => {
   button.addEventListener('click', () => update('unit', button.dataset.unit as FluidUnit));
-}
+  button.addEventListener('keydown', (event) => {
+    const step = UNIT_STEPS[event.key];
+    if (!step || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    const next = unitButtons[(index + step + unitButtons.length) % unitButtons.length];
+    update('unit', next.dataset.unit as FluidUnit);
+    next.focus();
+  });
+});
 
 el.insert.addEventListener('click', () => {
   if (fields) {
@@ -739,6 +755,22 @@ el.copy.addEventListener('click', () => {
       unit: fields.unit,
       wrapWithCalc: Boolean(editing?.wrapWithCalc),
     });
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) {
+    return;
+  }
+  const modified = event.ctrlKey || event.metaKey;
+  if (event.key === 'Enter' && modified) {
+    event.preventDefault();
+    if (!event.repeat) {
+      el.insert.click();
+    }
+  } else if (event.key === 'Escape' && !modified) {
+    event.preventDefault();
+    vscode.postMessage({ type: 'focusEditor' });
   }
 });
 

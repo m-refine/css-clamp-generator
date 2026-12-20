@@ -214,6 +214,9 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
       case 'copy':
         await this.copy(message.input, message.unit, message.wrapWithCalc);
         break;
+      case 'focusEditor':
+        await this.focusEditor();
+        break;
     }
   }
 
@@ -357,6 +360,16 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
     if (this.editTarget === target) {
       this.post({ type: 'updated', current: text });
       this.highlight.show(target);
+      const last = this.targetEditor();
+      const editor =
+        last?.document === document
+          ? last
+          : vscode.window.visibleTextEditors.find((candidate) => candidate.document === document);
+      const end = document.positionAt(target.offset + text.length);
+      await vscode.window.showTextDocument(document, {
+        viewColumn: editor?.viewColumn,
+        selection: new vscode.Range(end, end),
+      });
     }
   }
 
@@ -405,6 +418,15 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
     const shown = await vscode.window.showTextDocument(document, editor.viewColumn);
     shown.selections = ends.map((position) => new vscode.Selection(position, position));
     shown.revealRange(new vscode.Range(ends[0], ends[0]));
+  }
+
+  private async focusEditor(): Promise<void> {
+    const editor = this.targetEditor();
+    if (editor?.viewColumn === undefined) {
+      await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
+      return;
+    }
+    await vscode.window.showTextDocument(editor.document, editor.viewColumn);
   }
 
   private async copy(input: ClampSpec, unit: FluidUnit, wrapWithCalc = false): Promise<void> {

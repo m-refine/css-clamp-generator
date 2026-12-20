@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- **Ctrl+Enter** (**⌘Enter** on Mac) in the panel inserts or replaces the value, like the button.
+- **Replace value** moves the focus to the editor and puts the cursor at the end of the value, as Insert does.
+- **Esc** in the panel moves the focus back to the editor.
+- The unit switch (`vw`, `vi`, `cqi`) is one Tab stop, and the arrow keys change the unit.
+
 ## [1.2.1] - 2026-12-17
 
 - The README opens with a short intro and a demo GIF.
