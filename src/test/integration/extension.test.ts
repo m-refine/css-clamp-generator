@@ -175,6 +175,69 @@ suite('Extension', () => {
     }
   });
 
+  suite('Shorthand', () => {
+    const open = () => vscode.commands.executeCommand('cssClampGenerator.openGenerator');
+
+    test('numbers at the cursor become a clamp() with the cursor at its end', async () => {
+      const editor = await openEditor('a { font-size: 16, 24; }');
+      editor.selection = new vscode.Selection(0, 17, 0, 17);
+      await open();
+      const value = 'clamp(1rem, 0.833rem + 0.833vw, 1.5rem)';
+      assert.strictEqual(editor.document.getText(), `a { font-size: ${value}; }`);
+      assert.strictEqual(editor.selection.active.character, 15 + value.length);
+    });
+
+    test('the fifth number sets the base size', async () => {
+      const editor = await openEditor('a { font-size: 16, 20, 600, 1200, 10; }');
+      editor.selection = new vscode.Selection(0, 17, 0, 17);
+      await open();
+      assert.strictEqual(editor.document.getText(), 'a { font-size: clamp(1.6rem, 1.2rem + 0.667vw, 2rem); }');
+    });
+
+    test('sizes that shrink stay in order, and equal sizes become rem', async () => {
+      const editor = await openEditor('a { font-size: 20, 16, 600, 1200; margin: 16, 16; }');
+      editor.selections = [new vscode.Selection(0, 17, 0, 17), new vscode.Selection(0, 43, 0, 43)];
+      await open();
+      assert.strictEqual(editor.document.getText(), 'a { font-size: clamp(1rem, 1.5rem - 0.667vw, 1.25rem); margin: 1rem; }');
+    });
+
+    test('Less files get calc()', async () => {
+      const editor = await openEditor('a { font-size: 16, 20, 600, 1200; }', 'less');
+      editor.selection = new vscode.Selection(0, 17, 0, 17);
+      await open();
+      assert.strictEqual(
+        editor.document.getText(),
+        'a { font-size: clamp(1rem, calc(0.75rem + 0.667vw), 1.25rem); }',
+      );
+    });
+
+    test('several cursors and selections are converted at once', async () => {
+      const editor = await openEditor('a { font-size: 16, 20, 600, 1200; }\nb { margin: 16, 20, 600, 1200 0; }\nc {}');
+      editor.selections = [
+        new vscode.Selection(1, 12, 1, 29),
+        new vscode.Selection(0, 16, 0, 16),
+        new vscode.Selection(0, 20, 0, 20),
+        new vscode.Selection(2, 3, 2, 3),
+      ];
+      await open();
+      const value = 'clamp(1rem, 0.75rem + 0.667vw, 1.25rem)';
+      assert.strictEqual(editor.document.getText(), `a { font-size: ${value}; }\nb { margin: ${value} 0; }\nc {}`);
+      assert.strictEqual(vscode.window.activeTextEditor, editor);
+      await vscode.commands.executeCommand('undo');
+      assert.ok(editor.document.getText().startsWith('a { font-size: 16, 20, 600, 1200; }\nb { margin: 16, 20'));
+    });
+
+    test('numbers that cannot make a clamp() and other values stay as they are', async () => {
+      for (const content of ['a { font-size: 16, 24, 1440, 375; }', 'a { color: rgb(16, 24, 32); }', 'a { flex: 16 24; }']) {
+        const editor = await openEditor(content);
+        const character = content.indexOf('16');
+        editor.selection = new vscode.Selection(0, character, 0, character);
+        await open();
+        assert.strictEqual(editor.document.getText(), content);
+      }
+    });
+  });
+
   test('the edit target follows a multi-cursor edit', async () => {
     const text = 'clamp(1rem, 0.5rem + 1vw, 2rem)';
     const editor = await openEditor(`a { font-size: ${text}; }\nb { font-size: ${text}; }\n`);

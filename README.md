@@ -44,6 +44,22 @@ In the panel, **Ctrl+Enter** (**⌘Enter** on Mac) does the same as **Insert at 
 
 To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S** on Mac), search for **CSS Clamp Generator: Open Generator** and record the key you want. Change it too if Ctrl+Alt+C types a character on your keyboard layout (AltGr+C, as on Polish keyboards).
 
+### Turn numbers into a clamp()
+
+Type the sizes as the value and press the same key. The numbers become a `clamp()`, and the panel opens in **Edit mode** on it:
+
+```css
+font-size: 16, 24;
+/* becomes */
+font-size: clamp(1rem, 0.833rem + 0.833vw, 1.5rem);
+```
+
+The order is min size, max size, min width, max width and the px value of 1rem, as in `16, 24, 375, 1440, 16`. Only the two sizes are required. The rest come from the settings when you leave them out or empty, as in `16, 24, , 1440`. Numbers are in px, with or without `px`, and the sizes can also be in `rem`.
+
+- Without a selection, the numbers must be the whole value of the property, so the ones in `rgb(16, 24, 32)` stay as they are.
+- Select the numbers to convert them anywhere.
+- With several cursors or selections, all of them are converted and the focus stays in the editor.
+
 ## Check and edit a value
 
 A CodeLens above the line of each `clamp()` value shows the MIN and MAX of its size and width in px, with an icon for the size and one for the viewport (or the container, for `cq*` units). Several values on one line get one CodeLens each. Click the CodeLens to edit the value. Sizes in rem are converted with 1rem = `cssClampGenerator.rootFontSize`, and the tooltip says so.
