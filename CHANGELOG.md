@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- On Mac, the default key that opens the panel is now **⇧⌥C** instead of **⌃⌘C**. On Windows and Linux it is still **Ctrl+Alt+C**.
 - **Ctrl+Enter** (**⌘Enter** on Mac) in the panel inserts or replaces the value, like the button.
 - **Replace value** moves the focus to the editor and puts the cursor at the end of the value, as Insert does.
 - **Esc** in the panel moves the focus back to the editor.
