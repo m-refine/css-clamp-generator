@@ -122,10 +122,10 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
       </div>
       <div class="output" role="group" aria-label="${t('Output')}">
         <div class="output__bar">
-          <div class="segmented" role="group" aria-label="${t('Unit')}">
-            <button id="unit-vw" class="segmented__item" type="button" data-unit="vw" title="${t('Scale with the viewport width')}">vw</button>
-            <button id="unit-vi" class="segmented__item" type="button" data-unit="vi" title="${t('Scale with the inline size of the viewport')}">vi</button>
-            <button id="unit-cqi" class="segmented__item" type="button" data-unit="cqi" title="${t('Scale with the width of the nearest container')}">cqi</button>
+          <div class="segmented" role="radiogroup" aria-label="${t('Unit')}">
+            <button id="unit-vw" class="segmented__item" type="button" role="radio" data-unit="vw" title="${t('Scale with the viewport width')}">vw</button>
+            <button id="unit-vi" class="segmented__item" type="button" role="radio" data-unit="vi" title="${t('Scale with the inline size of the viewport')}">vi</button>
+            <button id="unit-cqi" class="segmented__item" type="button" role="radio" data-unit="cqi" title="${t('Scale with the width of the nearest container')}">cqi</button>
           </div>
           <div class="base" title="${t('The font size 1rem stands for')}">
             <span class="base__icon" aria-hidden="true"></span>1rem =
@@ -141,7 +141,7 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
           </button>
         </div>
       </div>
-      <button id="insert" class="button button--primary" type="button" data-action="insert">
+      <button id="insert" class="button button--primary" type="button" data-action="insert" aria-keyshortcuts="Control+Enter Meta+Enter">
         <svg class="button__svg" data-for="insert" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
         <svg class="button__svg" data-for="update" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8"/><path d="M13 10.5H3.5M6 8l-2.5 2.5L6 13"/></svg>
         <span id="insert-label">${t('Insert at cursor')}</span>

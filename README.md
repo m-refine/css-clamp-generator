@@ -9,7 +9,7 @@ Create and edit fluid CSS `clamp()` values without leaving VS Code.
 
 ## Features
 
-- **Generator panel**: set the sizes and widths on a graph or in the fields, and insert the value at the cursor. Open it from the keyboard with **Ctrl+Alt+C** (**⌃⌘C** on Mac).
+- **Generator panel**: set the sizes and widths on a graph or in the fields, and insert the value at the cursor. Open it from the keyboard with **Ctrl+Alt+C** (**⇧⌥C** on Mac).
 - **CodeLens or hover, your choice**: see the sizes and widths of each `clamp()` value in px, in a line above it or when you point at it. Click to edit the value.
 - **Edit later**: put the cursor in a `clamp()` value and the panel loads it. Change it and replace it in place.
 - **vw, vi or cqi**: scale with the viewport (`vi` is its inline size), or with the container for container queries.
@@ -30,7 +30,7 @@ font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem);
 
 ## Create a value
 
-1. Click the CSS Clamp Generator icon in the activity bar, or press **Ctrl+Alt+C** (**⌃⌘C** on Mac) in an editor. The panel opens with the cursor in the MIN size field, so you can type right away. The key runs **CSS Clamp Generator: Open Generator**, which is also in the Command Palette.
+1. Click the CSS Clamp Generator icon in the activity bar, or press **Ctrl+Alt+C** (**⇧⌥C** on Mac) in an editor. The panel opens with the cursor in the MIN size field, so you can type right away. The key runs **CSS Clamp Generator: Open Generator**, which is also in the Command Palette.
 2. Set the MIN and MAX of SIZE and WIDTH: type them in the fields, or drag the points and the handles on the graph. Next to the output, choose the unit (`vw`, `vi` or `cqi`) and the px value of 1rem. The first values come from the settings.
 3. Click **Insert at cursor**. The value goes into every selection of the last editor you used. To put it on the clipboard instead, click the copy icon at the top right of the output.
 
@@ -38,7 +38,9 @@ When the values can't make a `clamp()`, the panel tells you which value to chang
 
 ### Keyboard shortcut
 
-**Ctrl+Alt+C** (**⌃⌘C** on Mac) works while you type in an editor. With the cursor in a `clamp()` value, the panel opens in **Edit mode** with that value loaded; anywhere else, it opens ready to insert.
+**Ctrl+Alt+C** (**⇧⌥C** on Mac) works while you type in an editor. With the cursor in a `clamp()` value, the panel opens in **Edit mode** with that value loaded; anywhere else, it opens ready to insert.
+
+In the panel, **Ctrl+Enter** (**⌘Enter** on Mac) does the same as **Insert at cursor** or **Replace value**, and **Esc** goes back to the editor without inserting or replacing anything.
 
 To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S** on Mac), search for **CSS Clamp Generator: Open Generator** and record the key you want. Change it too if Ctrl+Alt+C types a character on your keyboard layout (AltGr+C, as on Polish keyboards).
 
@@ -54,7 +56,7 @@ To change a value:
 
 1. Put the cursor inside it. The panel switches to **Edit mode**, loads the values and shows the file and line. You can also click **Edit clamp()** in the hover, click the CodeLens above it, or run **CSS Clamp Generator: Edit clamp() at Cursor**.
 2. Change the values in the panel.
-3. Click **Replace value**. The `clamp()` in the file is replaced.
+3. Click **Replace value**. The `clamp()` in the file is replaced, and the focus goes back to the editor with the cursor at the end of the value.
 
 Move the cursor out of the value to go back to insert mode. While you keep typing in the file, the panel follows the value you're editing.
 

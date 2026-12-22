@@ -65,4 +65,5 @@ export type FromPanel =
   | { type: 'ready' }
   | { type: 'insert'; input: ClampSpec; unit: FluidUnit }
   | { type: 'copy'; input: ClampSpec; unit: FluidUnit; wrapWithCalc?: boolean }
-  | { type: 'update'; input: ClampSpec; unit: FluidUnit };
+  | { type: 'update'; input: ClampSpec; unit: FluidUnit }
+  | { type: 'focusEditor' };

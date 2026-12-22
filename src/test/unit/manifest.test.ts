@@ -31,9 +31,9 @@ suite('Keyboard shortcut', () => {
     }
   ).contributes.keybindings;
 
-  test('Ctrl+Alt+C (⌃⌘C on Mac) opens the generator while typing in an editor', () => {
+  test('Ctrl+Alt+C (⇧⌥C on Mac) opens the generator while typing in an editor', () => {
     assert.deepStrictEqual(keybindings, [
-      { command: 'cssClampGenerator.openGenerator', key: 'ctrl+alt+c', mac: 'ctrl+cmd+c', when: 'editorTextFocus' },
+      { command: 'cssClampGenerator.openGenerator', key: 'ctrl+alt+c', mac: 'shift+alt+c', when: 'editorTextFocus' },
     ]);
   });
 });
