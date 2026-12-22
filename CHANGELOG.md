@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.3.0] - 2026-12-23
 
 - On Mac, the default key that opens the panel is now **⇧⌥C** instead of **⌃⌘C**. On Windows and Linux it is still **Ctrl+Alt+C**.
 - **Ctrl+Enter** (**⌘Enter** on Mac) in the panel inserts or replaces the value, like the button.
@@ -9,6 +9,9 @@
 - The unit switch (`vw`, `vi`, `cqi`) is one Tab stop, and the arrow keys change the unit.
 - Numbers like `16, 24` turn into a `clamp()` with the key that opens the panel, which then opens in edit mode on the new value. The widths and the base size can follow, as in `16, 24, 375, 1440, 16`. Several cursors or selections are converted at once.
 - The mode (Insert, Edit or Standby) is shown at the top of the panel instead of above the value.
+- The panel no longer shows the "Size and width" heading. The reset button moves to the top right corner of the graph.
+- The up and down arrows of a number field show while the pointer is over it, not only when it has the focus. Clicking an arrow steps that number and moves the focus to it.
+- Fixed: opening the panel for the first time from a CodeLens or the hover link opened it in insert mode instead of loading the `clamp()` value.
 
 ## [1.2.1] - 2026-12-17
 
