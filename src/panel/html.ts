@@ -56,6 +56,20 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
 <main class="panel">
   <div class="layout">
     <div id="body" class="layout__body">
+      <div id="mode" class="mode" data-mode="insert">
+        <span class="mode__badge">
+          <span class="mode__label">
+            <span id="mode-label-insert" data-for="insert"></span>
+            <span id="mode-label-edit" data-for="edit"></span>
+            <span id="mode-label-idle" data-for="idle"></span>
+          </span>
+        </span>
+        <span class="mode__hint">
+          <span id="mode-hint-insert" data-for="insert"></span>
+          <span id="mode-hint-edit" data-for="edit"></span>
+          <span id="mode-hint-idle" data-for="idle"></span>
+        </span>
+      </div>
       <section class="section" aria-labelledby="curve-heading">
         <h2 id="curve-heading" class="sr-only">${t('Size and width')}</h2>
         <div id="graph" class="graph">
@@ -106,20 +120,6 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
     </div>
 
     <footer class="layout__footer actionbar">
-      <div id="mode" class="mode" data-mode="insert">
-        <span class="mode__badge">
-          <span class="mode__label">
-            <span id="mode-label-insert" data-for="insert"></span>
-            <span id="mode-label-edit" data-for="edit"></span>
-            <span id="mode-label-idle" data-for="idle"></span>
-          </span>
-        </span>
-        <span class="mode__hint">
-          <span id="mode-hint-insert" data-for="insert"></span>
-          <span id="mode-hint-edit" data-for="edit"></span>
-          <span id="mode-hint-idle" data-for="idle"></span>
-        </span>
-      </div>
       <div class="output" role="group" aria-label="${t('Output')}">
         <div class="output__bar">
           <div class="segmented" role="radiogroup" aria-label="${t('Unit')}">

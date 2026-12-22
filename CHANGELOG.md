@@ -8,6 +8,7 @@
 - **Esc** in the panel moves the focus back to the editor.
 - The unit switch (`vw`, `vi`, `cqi`) is one Tab stop, and the arrow keys change the unit.
 - Numbers like `16, 24` turn into a `clamp()` with the key that opens the panel, which then opens in edit mode on the new value. The widths and the base size can follow, as in `16, 24, 375, 1440, 16`. Several cursors or selections are converted at once.
+- The mode (Insert, Edit or Standby) is shown at the top of the panel instead of above the value.
 
 ## [1.2.1] - 2026-12-17
 
