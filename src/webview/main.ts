@@ -653,8 +653,9 @@ for (const id of fieldIds) {
 }
 
 // Plain click/arrow = 1px for every field; Shift = 10px.
-// The stepper: arrows at the right edge of the number being edited, just left of its unit. It overlays padding that is always there.
-let stepped: HTMLInputElement | undefined;
+// The stepper: arrows at the right edge of the number being edited or pointed at, just left of its unit. It overlays padding that is always there.
+let focused: HTMLInputElement | undefined;
+let hovered: HTMLInputElement | undefined;
 const STEPS: Record<(typeof fieldIds)[number], [number, number]> = {
   min: [1, 10],
   max: [1, 10],
@@ -663,7 +664,12 @@ const STEPS: Record<(typeof fieldIds)[number], [number, number]> = {
   vmax: [1, 10],
 };
 
+function steppedInput(): HTMLInputElement | undefined {
+  return hovered ?? focused;
+}
+
 function placeStepper(): void {
+  const stepped = steppedInput();
   if (!stepped) {
     el.stepper.hidden = true;
     return;
@@ -680,19 +686,42 @@ function placeStepper(): void {
 
 document.addEventListener('focusin', (event) => {
   const target = event.target;
-  stepped = target instanceof HTMLInputElement && target.classList.contains('num') ? target : undefined;
+  focused = target instanceof HTMLInputElement && target.classList.contains('num') ? target : undefined;
   placeStepper();
 });
 document.addEventListener('focusout', (event) => {
-  if (event.target === stepped) {
-    stepped = undefined;
+  if (event.target === focused) {
+    focused = undefined;
     placeStepper();
   }
 });
-// Pressing an arrow must not take the focus away from the number.
+// The pointer may cross from a field onto the arrows over it, and back, without leaving the number.
+for (const id of fieldIds) {
+  const input = inputs[id];
+  const field = input.closest<HTMLElement>('.field') ?? input;
+  field.addEventListener('pointerenter', () => {
+    hovered = input;
+    placeStepper();
+  });
+  field.addEventListener('pointerleave', (event) => {
+    if (hovered === input && !el.stepper.contains(event.relatedTarget as Node | null)) {
+      hovered = undefined;
+      placeStepper();
+    }
+  });
+}
+el.stepper.addEventListener('pointerleave', (event) => {
+  const field = hovered?.closest('.field');
+  if (hovered && !field?.contains(event.relatedTarget as Node | null)) {
+    hovered = undefined;
+    placeStepper();
+  }
+});
+// Pressing an arrow must not take the focus away from the number; the click then puts it on the number stepped.
 el.stepper.addEventListener('mousedown', (event) => event.preventDefault());
 el.stepper.addEventListener('click', (event) => {
   const button = (event.target as HTMLElement).closest('button');
+  const stepped = steppedInput();
   if (!button || !stepped || !fields) {
     return;
   }
@@ -703,7 +732,9 @@ el.stepper.addEventListener('click', (event) => {
   const value = num(Math.max(next, 0));
   // render() leaves the focused number alone (so typing is not disturbed), so the arrows write the new value into it themselves.
   // Otherwise the box keeps showing the old number and the next press starts from it again.
+  stepped.focus();
   stepped.value = value;
+  stepped.select();
   update(id, value);
 });
 window.addEventListener('resize', render);
