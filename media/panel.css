@@ -268,7 +268,7 @@ p {
   background: var(--muted);
 }
 
-/* The stepper floats over the right edge of the number being edited. */
+/* The stepper floats over the right edge of the number being edited or pointed at. */
 
 .stepper {
   position: fixed;
@@ -971,7 +971,7 @@ p {
 }
 
 /* Narrower still, the boxes share the width left of the margins: a smaller number, and the stepper's lane shrinks
-   (the stepper floats over the digits while a number is being edited). */
+   (the stepper floats over the digits while a number is being edited or pointed at). */
 @container panel (max-width: 259px) {
   .fields .field__input {
     padding-right: 4px;
