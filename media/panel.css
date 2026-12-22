@@ -54,8 +54,9 @@ p {
   overflow-wrap: anywhere;
 }
 
-/* Layout: the whole view scrolls as one, with the action bar under the inputs, beside them in a wider view,
-   and the graph, the numbers and the action bar in three columns in the widest (the panel area). */
+/* Layout: the whole view scrolls as one, with the mode on top and the action bar under the inputs,
+   beside them in a wider view, and the graph, the numbers and the action bar in three columns
+   in the widest (the panel area). */
 
 .panel {
   height: 100%;
@@ -73,7 +74,7 @@ p {
   display: flex;
   flex-direction: column;
   gap: var(--gap-l);
-  padding: 14px var(--pad-x) 16px;
+  padding: 12px var(--pad-x) 16px;
 }
 
 /* Number fields: the value on the left, its unit in a cell of its own on the right. Clicking anywhere in the box types. */
@@ -552,14 +553,13 @@ p {
   transform: translateX(-50%);
 }
 
-/* Action bar: what the button does, the value, and the button. */
+/* Action bar: the value and the button. */
 
 .actionbar {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px var(--pad-x) 16px;
-  border-top: 1px solid var(--border);
+  padding: 0 var(--pad-x) 16px;
 }
 
 /* The bar's parts keep their own height. */
@@ -567,13 +567,15 @@ p {
   flex: none;
 }
 
-/* Only the active mode's texts take space, so the box is as tall as what it shows. */
+/* Mode: what the button does, at the top of the view.
+   Only the active mode's texts take space, so the row is as tall as what it shows. */
 .mode {
   --mode-color: var(--accent);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 4px 8px;
+  padding: 12px var(--pad-x) 0;
   font-size: 12px;
   line-height: 18px;
   cursor: default;
@@ -903,8 +905,7 @@ p {
 
   .layout__footer {
     flex: 0 0 300px;
-    padding-top: 14px;
-    border-top: 0;
+    padding-top: 12px;
     border-left: 1px solid var(--border);
   }
 }
