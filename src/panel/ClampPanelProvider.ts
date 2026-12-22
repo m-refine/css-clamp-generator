@@ -3,7 +3,9 @@ import { ClampSpec, FluidUnit, buildClamp, shouldWrapWithCalc, validateInput } f
 import { readConfig } from '../config';
 import { clampAt } from '../documentClamps';
 import { EditArgs, editArgs } from '../editArgs';
+import { inputErrorMessages } from '../messages';
 import { parseClamp } from '../parseClamp';
+import { readShorthand, shorthandAt, shorthandInSelection } from '../shorthand';
 import { EditHighlight } from './editHighlight';
 import { EditTarget, followChanges } from './editTarget';
 import { panelHtml } from './html';
@@ -24,6 +26,12 @@ function wholePx(input: ClampSpec): ClampSpec {
     toWidth,
     rootFontSize: Math.round(input.rootFontSize),
   };
+}
+
+interface Conversion {
+  range: vscode.Range;
+  input: ClampSpec;
+  text: string;
 }
 
 export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Disposable {
@@ -221,22 +229,97 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
   }
 
   /**
-   * Opens the panel for the keyboard: edit mode on the clamp() at the cursor, insert mode
-   * elsewhere, with the first number ready for typing.
+   * Opens the panel for the keyboard: numbers like `16, 24` at the cursor become a clamp() first,
+   * then edit mode on the clamp() at the cursor, insert mode elsewhere, with the first number
+   * ready for typing.
    */
   async open(): Promise<void> {
     // Focusing the panel leaves no active editor: read the cursor first.
     const editor = vscode.window.activeTextEditor;
-    await vscode.commands.executeCommand(`${ClampPanelProvider.viewId}.focus`);
-    if (editor) {
-      // The value goes in before the focus, so nothing typed into the number is replaced by it.
-      await this.followCursor(editor);
+    const conversions = editor ? this.findConversions(editor) : [];
+    if (editor && conversions.length > 0) {
+      const converted = await this.convert(editor, conversions);
+      if (!converted) {
+        return;
+      }
+      await this.startEdit(converted.args, { focus: true, input: converted.input });
+    } else {
+      await vscode.commands.executeCommand(`${ClampPanelProvider.viewId}.focus`);
+      if (editor) {
+        // The value goes in before the focus, so nothing typed into the number is replaced by it.
+        await this.followCursor(editor);
+      }
     }
     if (this.ready) {
       this.post({ type: 'focusField' });
     } else {
       // Asked only now: the ready handshake sends the queued value first, then the focus.
       this.pendingFocus = true;
+    }
+  }
+
+  /** The shorthand at each cursor or selection, in document order. */
+  private findConversions({ document, selections }: vscode.TextEditor): Conversion[] {
+    const config = readConfig(document.uri);
+    const wrapWithCalc = shouldWrapWithCalc(config.calcMode, document.languageId);
+    const found: Conversion[] = [];
+    for (const selection of [...selections].sort((a, b) => a.start.compareTo(b.start))) {
+      const { line, character } = selection.active;
+      const match = selection.isEmpty
+        ? shorthandAt(document.lineAt(line).text, character)
+        : shorthandInSelection(document.getText(selection));
+      if (!match) {
+        continue;
+      }
+      const base = document.offsetAt(selection.isEmpty ? new vscode.Position(line, 0) : selection.start);
+      const range = new vscode.Range(document.positionAt(base + match.start), document.positionAt(base + match.end));
+      const last = found[found.length - 1];
+      if (last && range.start.isBefore(last.range.end)) {
+        continue;
+      }
+      const input = readShorthand(match.text, config);
+      found.push({ range, input, text: buildClamp(input, { wrapWithCalc, unit: config.unit }) });
+    }
+    return found;
+  }
+
+  /** Writes the clamp() values, and returns the one to edit when there is a single cursor. */
+  private async convert(
+    editor: vscode.TextEditor,
+    conversions: Conversion[],
+  ): Promise<{ args: EditArgs; input: ClampSpec } | undefined> {
+    const { document } = editor;
+    const single = editor.selections.length === 1;
+    const error = conversions.map(({ input }) => validateInput(input)).find((found) => found !== undefined);
+    if (error) {
+      void vscode.window.showWarningMessage(inputErrorMessages()[error]);
+    }
+    const valid = conversions.filter(({ input }) => !validateInput(input));
+    if (valid.length === 0) {
+      return undefined;
+    }
+
+    this.updating = true;
+    try {
+      const applied = await editor.edit((builder) => {
+        for (const { range, text } of valid) {
+          builder.replace(range, text);
+        }
+      });
+      if (!applied) {
+        void vscode.window.showErrorMessage(vscode.l10n.t('Could not update the clamp() value.'));
+        return undefined;
+      }
+      if (!single) {
+        return undefined;
+      }
+      const [{ range, input, text }] = valid;
+      const end = range.start.translate(0, text.length);
+      editor.selection = new vscode.Selection(end, end);
+      const clamp = clampAt(document, end, input.rootFontSize);
+      return clamp && { args: editArgs(document, clamp), input };
+    } finally {
+      this.updating = false;
     }
   }
 
@@ -263,11 +346,15 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
   }
 
   /** Loads a clamp() from a document into the panel; Update then writes it back. */
-  async startEdit(args: EditArgs, options: { focus: boolean } = { focus: true }): Promise<void> {
+  async startEdit(
+    args: EditArgs,
+    options: { focus: boolean; input?: ClampSpec } = { focus: true },
+  ): Promise<void> {
     const uri = vscode.Uri.parse(args.uri);
     const config = readConfig(uri);
     const document = await vscode.workspace.openTextDocument(uri);
-    const parsed = parseClamp(args.text, config.rootFontSize);
+    const rootFontSize = options.input?.rootFontSize ?? config.rootFontSize;
+    const parsed = parseClamp(args.text, rootFontSize);
     if (!parsed) {
       void vscode.window.showInformationMessage(vscode.l10n.t('This clamp() value cannot be read.'));
       return;
@@ -280,9 +367,9 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
       text: args.text,
       lost: document.getText(range) !== args.text,
       wrapWithCalc: parsed.wrapWithCalc,
-      rootFontSize: config.rootFontSize,
+      rootFontSize,
     };
-    const input = wholePx(parsed.input);
+    const input = wholePx(options.input ?? parsed.input);
     const load: ToPanel = {
       type: 'load',
       file: uri.path.split('/').pop() ?? uri.path,
