@@ -457,10 +457,10 @@ function setProbe(x: number | undefined): void {
   }
 }
 
-// Over the graph, the values at the pointer's width show; on a handle, the handle's own value shows instead.
+// Over the graph, the values at the pointer's width show; on a handle, the handle's own value shows instead, and on the reset button nothing does.
 el.graph.addEventListener('pointermove', (event) => {
-  const onHandle = (event.target as HTMLElement).closest('.knob, .bar') !== null;
-  if (event.pointerType === 'touch' || onHandle || active.drag !== undefined) {
+  const onControl = (event.target as HTMLElement).closest('.knob, .bar, .reset') !== null;
+  if (event.pointerType === 'touch' || onControl || active.drag !== undefined) {
     setProbe(undefined);
     return;
   }

@@ -44,12 +44,6 @@ body {
   display: none !important;
 }
 
-h2 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-
 p {
   margin: 0;
 }
@@ -80,14 +74,6 @@ p {
   flex-direction: column;
   gap: var(--gap-l);
   padding: 14px var(--pad-x) 16px;
-}
-
-.section__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-m);
-  min-height: 26px;
 }
 
 /* Number fields: the value on the left, its unit in a cell of its own on the right. Clicking anywhere in the box types. */
@@ -325,7 +311,7 @@ p {
 }
 
 /* Until the fields first make a curve, there is nothing to place the handles on. */
-.graph.is-empty > :not(svg) {
+.graph.is-empty > :not(svg, .reset) {
   visibility: hidden;
 }
 
@@ -721,6 +707,13 @@ p {
   cursor: pointer;
 }
 
+.graph .reset {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+}
+
 .reset[hidden] {
   display: none;
 }
@@ -930,18 +923,14 @@ p {
   .section {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
     align-items: start;
     column-gap: 20px;
   }
 
-  .section__head {
-    grid-column: 1 / -1;
-  }
-
   .graph {
     grid-column: 1;
-    grid-row: 2 / span 2;
+    grid-row: 1 / span 2;
   }
 
   .fields,
