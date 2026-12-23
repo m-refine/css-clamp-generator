@@ -3,7 +3,7 @@
 Create and edit fluid CSS `clamp()` values without leaving VS Code.
 
 - **Stay in your editor.** Set two sizes and two widths on a graph, and insert the `clamp()` at the cursor. No browser tab to switch to.
-- **Read any `clamp()` at a glance.** A CodeLens above each value, or a hover if you prefer, shows its sizes and widths in px. Click it to change the value in place. No more notes like `/* 16px → 28px */`.
+- **Read any `clamp()` at a glance.** A CodeLens above each value, or a hover if you prefer, shows its sizes and widths in px. Click it to change the value in place. No more notes like `/* 16 – 28px */`.
 
 ![Set the size with the arrows and insert a clamp() at the cursor, then click the CodeLens above it, change the size and replace the value](media/demo.gif)
 
