@@ -893,7 +893,8 @@ p {
 
 /* Layouts for other widths. They come last, so they override the rules above. */
 
-@container panel (min-width: 600px) {
+/* Two columns start where the numbers beside the 300px action bar still show four digits. */
+@container panel (min-width: 640px) {
   .layout {
     flex-direction: row;
   }
@@ -911,7 +912,8 @@ p {
 }
 
 /* Wider still, the numbers sit beside the graph, so a short panel shows everything at once:
-   three columns, the graph's a little wider than the other two. */
+   three columns, the graph's a little wider than the other two. The numbers keep the 304px that four digits need
+   next to the longest row name (CONTAINER), so near 960px the graph gives up some of its width instead. */
 @container panel (min-width: 960px) {
   .layout__body {
     flex: 2.5 1 0;
@@ -923,7 +925,7 @@ p {
 
   .section {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(304px, 1fr);
     grid-template-rows: auto 1fr;
     align-items: start;
     column-gap: 20px;
@@ -941,8 +943,8 @@ p {
 }
 
 /* A narrow sidebar puts each row's name above its two numbers, with MIN and MAX right over the numbers they name.
-   Side by side, the row name and two boxes need about 290px to show four digits; stacked, about 190px. */
-@container panel (max-width: 291px) {
+   Side by side, the row name and two boxes need about 335px to show four digits; stacked, about 200px. */
+@container panel (max-width: 335px) {
   .fields {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     row-gap: 4px;
