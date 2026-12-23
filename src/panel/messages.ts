@@ -24,7 +24,7 @@ export interface PanelStrings {
   idleMode: string;
   /** Says what to do to get an editor to insert into. */
   idleHint: string;
-  /** Says where Insert puts the value, or which clamp() Update replaces: {0} is the file, {1} the line. */
+  /** Read by screen readers. Says where Insert puts the value, or which clamp() Update replaces: {0} is the file, {1} the line. */
   editHint: string;
   increase: string;
   decrease: string;

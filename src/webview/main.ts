@@ -124,6 +124,14 @@ function format(template: string, ...args: string[]): string {
   return template.replace(/\{(\d+)\}/g, (_, index: string) => args[Number(index)] ?? '');
 }
 
+/** Shows a place as `file:line`, with the wording in the user's language for screen readers. */
+function renderLocation(target: HTMLElement, file: string | undefined, line: number | undefined): void {
+  const [visible, spoken] = Array.from(target.children);
+  const known = file !== undefined && line !== undefined;
+  visible.textContent = known ? `${file}:${line}` : '';
+  spoken.textContent = known ? format(strings.editHint, file, String(line)) : '';
+}
+
 function px(value: number): string {
   return `${roundedText(value, 2)}px`;
 }
@@ -288,9 +296,8 @@ function render(): void {
   el.modeLabelEdit.textContent = strings.editMode;
   el.modeLabelIdle.textContent = strings.idleMode;
   el.modeHintIdle.textContent = strings.idleHint;
-  el.modeHintInsert.textContent =
-    context.file !== undefined && context.line !== undefined ? format(strings.editHint, context.file, String(context.line)) : '';
-  el.modeHintEdit.textContent = editing ? format(strings.editHint, editing.file, String(editing.line)) : '';
+  renderLocation(el.modeHintInsert, context.file, context.line);
+  renderLocation(el.modeHintEdit, editing?.file, editing?.line);
   el.insert.dataset.action = editing ? 'update' : 'insert';
   const insertLabel = editing ? strings.update : strings.insert;
   el.insertLabel.textContent = insertLabel;
