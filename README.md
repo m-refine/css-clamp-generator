@@ -5,11 +5,11 @@ Create and edit fluid CSS `clamp()` values without leaving VS Code.
 - **Stay in your editor.** Set two sizes and two widths on a graph, and insert the `clamp()` at the cursor. No browser tab to switch to.
 - **Read any `clamp()` at a glance.** A CodeLens above each value, or a hover if you prefer, shows its sizes and widths in px. Click it to change the value in place. No more notes like `/* 16px → 28px */`.
 
-![Click the CodeLens above a clamp() value, drag the size on the graph and replace the value](media/demo.gif)
+![Set the size with the arrows and insert a clamp() at the cursor, then click the CodeLens above it, change the size and replace the value](media/demo.gif)
 
 ## Features
 
-- **Generator panel**: set the sizes and widths on a graph or in the fields, and insert the value at the cursor. Open it from the keyboard with **Ctrl+Alt+C** (**⇧⌥C** on Mac).
+- **Generator panel**: set the sizes and widths by dragging the graph, typing numbers or clicking the arrows, and insert the value at the cursor. Open it from the keyboard with **Ctrl+Alt+C** (**⇧⌥C** on Mac).
 - **CodeLens or hover, your choice**: see the sizes and widths of each `clamp()` value in px, in a line above it or when you point at it. Click to edit the value.
 - **Edit later**: put the cursor in a `clamp()` value and the panel loads it. Change it and replace it in place.
 - **vw, vi or cqi**: scale with the viewport (`vi` is its inline size), or with the container for container queries.
@@ -31,7 +31,7 @@ font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem);
 ## Create a value
 
 1. Click the CSS Clamp Generator icon in the activity bar, or press **Ctrl+Alt+C** (**⇧⌥C** on Mac) in an editor. The panel opens with the cursor in the MIN size field, so you can type right away. The key runs **CSS Clamp Generator: Open Generator**, which is also in the Command Palette.
-2. Set the MIN and MAX of SIZE and WIDTH: type them in the fields, or drag the points and the handles on the graph. Next to the output, choose the unit (`vw`, `vi` or `cqi`) and the px value of 1rem. The first values come from the settings.
+2. Set the MIN and MAX of SIZE and WIDTH: type them in the fields, click the arrows that appear when you point at a field, or drag the points and the handles on the graph. Next to the output, choose the unit (`vw`, `vi` or `cqi`) and the px value of 1rem. The first values come from the settings.
 3. Click **Insert at cursor**. The value goes into every selection of the last editor you used. To put it on the clipboard instead, click the copy icon at the top right of the output.
 
 When the values can't make a `clamp()`, the panel tells you which value to change.
