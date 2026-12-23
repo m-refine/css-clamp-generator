@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The settings for the default values and the root font size are now listed first, in the same order as the numbers that turn into a `clamp()`: minimum size, maximum size, minimum viewport, maximum viewport, root font size.
+
 ## [1.3.0] - 2026-12-23
 
 - On Mac, the default key that opens the panel is now **⇧⌥C** instead of **⌃⌘C**. On Windows and Linux it is still **Ctrl+Alt+C**.

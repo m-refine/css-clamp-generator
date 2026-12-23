@@ -64,30 +64,35 @@
         },
         "cssClampGenerator.defaultMinSize": {
           "type": "number",
+          "order": 1,
           "default": 16,
           "description": "%config.defaultMinSize%",
           "minimum": 0
         },
         "cssClampGenerator.defaultMaxSize": {
           "type": "number",
+          "order": 2,
           "default": 24,
           "description": "%config.defaultMaxSize%",
           "minimum": 0
         },
         "cssClampGenerator.defaultMinViewport": {
           "type": "number",
+          "order": 3,
           "default": 320,
           "description": "%config.defaultMinViewport%",
           "minimum": 0
         },
         "cssClampGenerator.defaultMaxViewport": {
           "type": "number",
+          "order": 4,
           "default": 1280,
           "description": "%config.defaultMaxViewport%",
           "minimum": 1
         },
         "cssClampGenerator.rootFontSize": {
           "type": "number",
+          "order": 5,
           "default": 16,
           "description": "%config.rootFontSize%",
           "minimum": 1
