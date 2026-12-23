@@ -65,8 +65,8 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
           </span>
         </span>
         <span class="mode__hint">
-          <span id="mode-hint-insert" data-for="insert"></span>
-          <span id="mode-hint-edit" data-for="edit"></span>
+          <span id="mode-hint-insert" data-for="insert"><span aria-hidden="true"></span><span class="sr-only"></span></span>
+          <span id="mode-hint-edit" data-for="edit"><span aria-hidden="true"></span><span class="sr-only"></span></span>
           <span id="mode-hint-idle" data-for="idle"></span>
         </span>
       </div>

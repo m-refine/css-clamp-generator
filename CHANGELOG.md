@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - The settings for the default values and the root font size are now listed first, in the same order as the numbers that turn into a `clamp()`: minimum size, maximum size, minimum viewport, maximum viewport, root font size.
+- The place shown next to the mode in the panel is now written as `style.css:78`, the file name and the line number, in every language.
 
 ## [1.3.0] - 2026-12-23
 
