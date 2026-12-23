@@ -127,6 +127,20 @@
           "default": "codeLens",
           "scope": "window",
           "markdownDescription": "%config.display%"
+        },
+        "cssClampGenerator.shortcutKey": {
+          "type": "string",
+          "enum": [
+            "panel",
+            "convertOnly"
+          ],
+          "markdownEnumDescriptions": [
+            "%config.shortcutKey.panel%",
+            "%config.shortcutKey.convertOnly%"
+          ],
+          "default": "panel",
+          "scope": "window",
+          "markdownDescription": "%config.shortcutKey%"
         }
       }
     },
@@ -156,6 +170,11 @@
         "icon": "$(symbol-ruler)"
       },
       {
+        "command": "cssClampGenerator.convert",
+        "title": "%command.convert%",
+        "category": "CSS Clamp Generator"
+      },
+      {
         "command": "cssClampGenerator.edit",
         "title": "%command.edit%",
         "category": "CSS Clamp Generator"
@@ -166,7 +185,13 @@
         "command": "cssClampGenerator.openGenerator",
         "key": "ctrl+alt+c",
         "mac": "shift+alt+c",
-        "when": "editorTextFocus"
+        "when": "editorTextFocus && config.cssClampGenerator.shortcutKey != convertOnly"
+      },
+      {
+        "command": "cssClampGenerator.convert",
+        "key": "ctrl+alt+c",
+        "mac": "shift+alt+c",
+        "when": "editorTextFocus && config.cssClampGenerator.shortcutKey == convertOnly"
       }
     ]
   },

@@ -31,9 +31,20 @@ suite('Keyboard shortcut', () => {
     }
   ).contributes.keybindings;
 
-  test('Ctrl+Alt+C (⇧⌥C on Mac) opens the generator while typing in an editor', () => {
+  test('Ctrl+Alt+C (⇧⌥C on Mac) opens the generator or only converts, as shortcutKey says', () => {
+    const key = { key: 'ctrl+alt+c', mac: 'shift+alt+c' };
+    assert.strictEqual(settings['cssClampGenerator.shortcutKey'].default, 'panel');
     assert.deepStrictEqual(keybindings, [
-      { command: 'cssClampGenerator.openGenerator', key: 'ctrl+alt+c', mac: 'shift+alt+c', when: 'editorTextFocus' },
+      {
+        command: 'cssClampGenerator.openGenerator',
+        ...key,
+        when: 'editorTextFocus && config.cssClampGenerator.shortcutKey != convertOnly',
+      },
+      {
+        command: 'cssClampGenerator.convert',
+        ...key,
+        when: 'editorTextFocus && config.cssClampGenerator.shortcutKey == convertOnly',
+      },
     ]);
   });
 });

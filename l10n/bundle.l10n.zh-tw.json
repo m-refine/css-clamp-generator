@@ -38,5 +38,6 @@
   "Based on 1rem = {0}": "以 1rem = {0} 換算",
   "SIZE": "SIZE",
   "MIN": "MIN",
-  "MAX": "MAX"
+  "MAX": "MAX",
+  "Place the cursor on numbers like 16, 24 to turn them into a clamp().": "請將游標放在 16, 24 這類數字上，以轉換為 clamp()。"
 }

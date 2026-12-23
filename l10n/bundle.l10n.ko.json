@@ -38,5 +38,6 @@
   "Based on 1rem = {0}": "1rem = {0} 기준으로 환산",
   "SIZE": "SIZE",
   "MIN": "MIN",
-  "MAX": "MAX"
+  "MAX": "MAX",
+  "Place the cursor on numbers like 16, 24 to turn them into a clamp().": "16, 24 같은 숫자에 커서를 두면 clamp()로 변환할 수 있습니다."
 }

@@ -1,5 +1,6 @@
 {
   "command.openGenerator": "ジェネレーターを開く",
+  "command.convert": "数値を clamp() に変換",
   "command.edit": "カーソル位置の clamp() を編集",
   "view.generator": "ジェネレーター",
   "config.wrapWithCalc": "clamp() の中央の値を calc() で囲むかどうか。",
@@ -18,5 +19,8 @@
   "config.display": "各 `clamp()` の値のサイズと幅を表示する場所。",
   "config.display.codeLens": "その行の上に CodeLens で表示します。クリックすると値を編集できます。`#editor.codeLens#` も有効にしておく必要があります。",
   "config.display.hover": "値にホバーしたときに表示します。",
-  "config.display.off": "表示しません。"
+  "config.display.off": "表示しません。",
+  "config.shortcutKey": "エディタで既定のキー Ctrl+Alt+C（Mac は ⇧⌥C）を押したときの動作。",
+  "config.shortcutKey.panel": "`16, 24` のような数値を `clamp()` に変換し、パネルを開きます。",
+  "config.shortcutKey.convertOnly": "`16, 24` のような数値を `clamp()` に変換するだけです。キーでパネルは開きません。"
 }

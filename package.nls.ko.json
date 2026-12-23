@@ -1,5 +1,6 @@
 {
   "command.openGenerator": "생성기 열기",
+  "command.convert": "숫자를 clamp()로 변환",
   "command.edit": "커서 위치의 clamp() 편집",
   "view.generator": "생성기",
   "config.wrapWithCalc": "clamp()의 선호 값을 calc()로 감쌀 시점입니다.",
@@ -18,5 +19,8 @@
   "config.display": "각 `clamp()` 값의 크기와 너비를 표시할 위치입니다.",
   "config.display.codeLens": "해당 줄 위에 CodeLens로 표시합니다. 클릭하면 값을 편집할 수 있습니다. `#editor.codeLens#`도 켜져 있어야 합니다.",
   "config.display.hover": "값에 마우스를 올리면 표시합니다.",
-  "config.display.off": "표시하지 않습니다."
+  "config.display.off": "표시하지 않습니다.",
+  "config.shortcutKey": "편집기에서 기본 키 Ctrl+Alt+C(Mac은 ⇧⌥C)를 눌렀을 때의 동작입니다.",
+  "config.shortcutKey.panel": "`16, 24` 같은 숫자를 `clamp()`로 변환하고 패널을 엽니다.",
+  "config.shortcutKey.convertOnly": "`16, 24` 같은 숫자를 `clamp()`로 변환하기만 합니다. 키로 패널이 열리지 않습니다."
 }

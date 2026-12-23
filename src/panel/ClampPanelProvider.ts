@@ -258,6 +258,20 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
     }
   }
 
+  /** Turns the numbers at the cursors into clamp() values and leaves the focus in the editor. */
+  async convertOnly(): Promise<void> {
+    const editor = vscode.window.activeTextEditor;
+    const conversions = editor ? this.findConversions(editor) : [];
+    if (!editor || conversions.length === 0) {
+      void vscode.window.showInformationMessage(
+        vscode.l10n.t('Place the cursor on numbers like 16, 24 to turn them into a clamp().'),
+      );
+      return;
+    }
+    await this.convert(editor, conversions);
+    await this.followCursor(editor);
+  }
+
   /** The shorthand at each cursor or selection, in document order. */
   private findConversions({ document, selections }: vscode.TextEditor): Conversion[] {
     const config = readConfig(document.uri);

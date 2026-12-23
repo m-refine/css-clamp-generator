@@ -38,5 +38,6 @@
   "MIN": "MIN",
   "MAX": "MAX",
   "Based on 1rem = {0}": "1rem = {0} で換算",
-  "SIZE": "SIZE"
+  "SIZE": "SIZE",
+  "Place the cursor on numbers like 16, 24 to turn them into a clamp().": "16, 24 のような数値にカーソルを置くと clamp() に変換できます。"
 }

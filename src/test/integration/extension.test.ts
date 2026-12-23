@@ -238,6 +238,30 @@ suite('Extension', () => {
     });
   });
 
+  suite('Convert only', () => {
+    const convert = () => vscode.commands.executeCommand('cssClampGenerator.convert');
+
+    test('numbers become a clamp() and the focus stays in the editor', async () => {
+      const editor = await openEditor('a { font-size: 16, 24; }');
+      editor.selection = new vscode.Selection(0, 17, 0, 17);
+      await convert();
+      const value = 'clamp(1rem, 0.833rem + 0.833vw, 1.5rem)';
+      assert.strictEqual(editor.document.getText(), `a { font-size: ${value}; }`);
+      assert.strictEqual(editor.selection.active.character, 15 + value.length);
+      assert.strictEqual(vscode.window.activeTextEditor, editor);
+    });
+
+    test('a clamp() and other values stay as they are', async () => {
+      for (const content of ['a { font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem); }', 'a { color: red; }']) {
+        const editor = await openEditor(content);
+        editor.selection = new vscode.Selection(0, 13, 0, 13);
+        await convert();
+        assert.strictEqual(editor.document.getText(), content);
+        assert.strictEqual(vscode.window.activeTextEditor, editor);
+      }
+    });
+  });
+
   test('the edit target follows a multi-cursor edit', async () => {
     const text = 'clamp(1rem, 0.5rem + 1vw, 2rem)';
     const editor = await openEditor(`a { font-size: ${text}; }\nb { font-size: ${text}; }\n`);
