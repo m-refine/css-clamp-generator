@@ -1,5 +1,6 @@
 {
   "command.openGenerator": "Abrir generador",
+  "command.convert": "Convertir números en clamp()",
   "command.edit": "Editar clamp() en el cursor",
   "view.generator": "Generador",
   "config.wrapWithCalc": "Cuándo envolver el valor preferido de clamp() en calc().",
@@ -18,5 +19,8 @@
   "config.display": "Dónde mostrar los tamaños y anchos de cada valor `clamp()`.",
   "config.display.codeLens": "Como CodeLens encima de su línea. Haz clic en él para editar el valor. También debe estar activado `#editor.codeLens#`.",
   "config.display.hover": "Al pasar el puntero sobre el valor.",
-  "config.display.off": "No mostrarlos."
+  "config.display.off": "No mostrarlos.",
+  "config.shortcutKey": "Qué hace la tecla predeterminada, Ctrl+Alt+C (⇧⌥C en Mac), en un editor.",
+  "config.shortcutKey.panel": "Convierte números como `16, 24` en un `clamp()` y abre el panel.",
+  "config.shortcutKey.convertOnly": "Solo convierte números como `16, 24` en un `clamp()`. La tecla nunca abre el panel."
 }

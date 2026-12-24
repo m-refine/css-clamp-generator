@@ -60,6 +60,8 @@ The order is min size, max size, min width, max width and the px value of 1rem, 
 - Select the numbers to convert them anywhere.
 - With several cursors or selections, all of them are converted and the focus stays in the editor.
 
+To use the key only for this, set `cssClampGenerator.shortcutKey` to `convertOnly`. The key then never opens the panel. You can still open it from the activity bar, the CodeLens, the hover or the Command Palette. If you changed the key yourself, record yours for **CSS Clamp Generator: Convert Numbers to clamp()** instead.
+
 ## Check and edit a value
 
 A CodeLens above the line of each `clamp()` value shows the MIN and MAX of its size and width in px, with an icon for the size and one for the viewport (or the container, for `cq*` units). Several values on one line get one CodeLens each. Click the CodeLens to edit the value. Sizes in rem are converted with 1rem = `cssClampGenerator.rootFontSize`, and the tooltip says so.
@@ -105,6 +107,7 @@ Change this with `cssClampGenerator.wrapWithCalc`.
 | `cssClampGenerator.unit` | `vw` | The unit of the fluid part: `vw`, `vi` or `cqi`. |
 | `cssClampGenerator.wrapWithCalc` | `auto` | When to wrap the fluid part in `calc()`: `auto` (Less only), `always` or `never`. |
 | `cssClampGenerator.display` | `codeLens` | Where to show the sizes and widths of each `clamp()` value: `codeLens` (above its line), `hover` or `off`. |
+| `cssClampGenerator.shortcutKey` | `panel` | What **Ctrl+Alt+C** (**⇧⌥C** on Mac) does: `panel` (convert numbers and open the panel) or `convertOnly` (convert numbers, never open the panel). |
 
 To use other defaults in one project, put them in `.vscode/settings.json`:
 

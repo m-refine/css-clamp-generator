@@ -15,6 +15,7 @@ export function activate(context: vscode.ExtensionContext) {
     panel,
     vscode.window.registerWebviewViewProvider(ClampPanelProvider.viewId, panel),
     vscode.commands.registerCommand('cssClampGenerator.openGenerator', () => panel.open()),
+    vscode.commands.registerCommand('cssClampGenerator.convert', () => panel.convertOnly()),
     vscode.commands.registerCommand(EDIT_COMMAND, async (args?: EditArgs) => {
       const target = args ?? clampAtCursor();
       if (!target) {

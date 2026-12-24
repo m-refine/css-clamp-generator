@@ -1,5 +1,6 @@
 {
   "command.openGenerator": "打开生成器",
+  "command.convert": "将数字转换为 clamp()",
   "command.edit": "编辑光标处的 clamp()",
   "view.generator": "生成器",
   "config.wrapWithCalc": "何时用 calc() 包裹 clamp() 的首选值。",
@@ -18,5 +19,8 @@
   "config.display": "在哪里显示每个 `clamp()` 值的尺寸和宽度。",
   "config.display.codeLens": "在所在行的上方以 CodeLens 显示。单击即可编辑该值。还需要启用 `#editor.codeLens#`。",
   "config.display.hover": "悬停在值上时显示。",
-  "config.display.off": "不显示。"
+  "config.display.off": "不显示。",
+  "config.shortcutKey": "在编辑器中按下默认快捷键 Ctrl+Alt+C（Mac 为 ⇧⌥C）时的操作。",
+  "config.shortcutKey.panel": "将 `16, 24` 这样的数字转换为 `clamp()`，并打开面板。",
+  "config.shortcutKey.convertOnly": "只将 `16, 24` 这样的数字转换为 `clamp()`。快捷键不会打开面板。"
 }

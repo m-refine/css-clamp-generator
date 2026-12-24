@@ -1,5 +1,6 @@
 {
   "command.openGenerator": "Oluşturucuyu aç",
+  "command.convert": "Sayıları clamp() değerine dönüştür",
   "command.edit": "İmlecin olduğu yerdeki clamp() değerini düzenle",
   "view.generator": "Oluşturucu",
   "config.wrapWithCalc": "clamp() içindeki tercih edilen değerin ne zaman calc() ile sarılacağı.",
@@ -18,5 +19,8 @@
   "config.display": "Her `clamp()` değerinin boyutlarının ve genişliklerinin nerede gösterileceği.",
   "config.display.codeLens": "Satırının üstünde CodeLens olarak. Değeri düzenlemek için üzerine tıklayın. `#editor.codeLens#` da açık olmalıdır.",
   "config.display.hover": "Değerin üzerine gelindiğinde.",
-  "config.display.off": "Gösterme."
+  "config.display.off": "Gösterme.",
+  "config.shortcutKey": "Varsayılan tuşun, Ctrl+Alt+C (Mac'te ⇧⌥C), düzenleyicide ne yapacağı.",
+  "config.shortcutKey.panel": "`16, 24` gibi sayıları `clamp()` değerine dönüştürür ve paneli açar.",
+  "config.shortcutKey.convertOnly": "`16, 24` gibi sayıları yalnızca `clamp()` değerine dönüştürür. Tuş paneli hiç açmaz."
 }

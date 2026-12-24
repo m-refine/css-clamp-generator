@@ -38,5 +38,6 @@
   "Based on 1rem = {0}": "Basierend auf 1rem = {0}",
   "SIZE": "SIZE",
   "MIN": "MIN",
-  "MAX": "MAX"
+  "MAX": "MAX",
+  "Place the cursor on numbers like 16, 24 to turn them into a clamp().": "Setze den Cursor auf Zahlen wie 16, 24, um sie in ein clamp() umzuwandeln."
 }

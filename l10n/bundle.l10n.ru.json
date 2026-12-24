@@ -38,5 +38,6 @@
   "Based on 1rem = {0}": "Исходя из 1rem = {0}",
   "SIZE": "SIZE",
   "MIN": "MIN",
-  "MAX": "MAX"
+  "MAX": "MAX",
+  "Place the cursor on numbers like 16, 24 to turn them into a clamp().": "Поставьте курсор на числа вида 16, 24, чтобы превратить их в clamp()."
 }
