@@ -1,6 +1,7 @@
 import * as assert from 'assert';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { ClampPanelProvider } from '../../panel/ClampPanelProvider';
 import { EditTarget, followChanges } from '../../panel/editTarget';
 
 const EXTENSION_ROOT = path.resolve(__dirname, '../../..');
@@ -236,6 +237,23 @@ suite('Extension', () => {
         assert.strictEqual(editor.document.getText(), content);
       }
     });
+  });
+
+  test('the command opens the panel or only converts, as shortcutKey says', async () => {
+    const configuration = vscode.workspace.getConfiguration('cssClampGenerator');
+    const panel = new ClampPanelProvider(vscode.Uri.file(EXTENSION_ROOT));
+    const calls: string[] = [];
+    panel.open = async () => void calls.push('open');
+    panel.convertOnly = async () => void calls.push('convertOnly');
+    try {
+      await panel.run();
+      await configuration.update('shortcutKey', 'convertOnly', vscode.ConfigurationTarget.Global);
+      await panel.run();
+      assert.deepStrictEqual(calls, ['open', 'convertOnly']);
+    } finally {
+      await configuration.update('shortcutKey', undefined, vscode.ConfigurationTarget.Global);
+      panel.dispose();
+    }
   });
 
   suite('Convert only', () => {

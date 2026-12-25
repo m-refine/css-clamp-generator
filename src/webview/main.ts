@@ -756,6 +756,13 @@ function steppedInput(): HTMLInputElement | undefined {
   return hovered ?? focused;
 }
 
+function setHovered(input: HTMLInputElement | undefined): void {
+  hovered?.closest('.field')?.classList.remove('is-hovered');
+  hovered = input;
+  hovered?.closest('.field')?.classList.add('is-hovered');
+  placeStepper();
+}
+
 function placeStepper(): void {
   const stepped = steppedInput();
   if (!stepped) {
@@ -788,21 +795,18 @@ for (const id of fieldIds) {
   const input = inputs[id];
   const field = input.closest<HTMLElement>('.field') ?? input;
   field.addEventListener('pointerenter', () => {
-    hovered = input;
-    placeStepper();
+    setHovered(input);
   });
   field.addEventListener('pointerleave', (event) => {
     if (hovered === input && !el.stepper.contains(event.relatedTarget as Node | null)) {
-      hovered = undefined;
-      placeStepper();
+      setHovered(undefined);
     }
   });
 }
 el.stepper.addEventListener('pointerleave', (event) => {
   const field = hovered?.closest('.field');
   if (hovered && !field?.contains(event.relatedTarget as Node | null)) {
-    hovered = undefined;
-    placeStepper();
+    setHovered(undefined);
   }
 });
 // Pressing an arrow must not take the focus away from the number; the click then puts it on the number stepped.
