@@ -565,26 +565,40 @@ const WIDTH_DOUBLING = 90;
 const EDGE_MARGIN = 14;
 /** A size handle stops this far above the axis, clear of the width grips. */
 const FLOOR_MARGIN = 22;
+/** How far a drag raises a number. One that was typed higher keeps its own value as the limit. */
 const MAX_SIZE = 999;
 const MAX_WIDTH = 9999;
 
+/** What a handle's number may be during a drag: the widths stay in order, 10px apart. */
+function dragLimits(key: CurveKey, start: ClampSpec): Range {
+  switch (key) {
+    case 'min':
+      return [1, Math.max(MAX_SIZE, start.fromSize)];
+    case 'max':
+      return [1, Math.max(MAX_SIZE, start.toSize)];
+    case 'vmin':
+      return [0, Math.max(start.toWidth - 10, 0)];
+    case 'vmax':
+      return [start.fromWidth + 10, Math.max(MAX_WIDTH, start.toWidth, start.fromWidth + 10)];
+  }
+}
+
 /**
  * Turns a handle's position (in graph px, also outside the graph) into its number, and fits the graph's scale to it.
- * `base` is the scale of the handle's axis when the drag started.
+ * `base` is the scale of the handle's axis when the drag started, `limits` what the number may be.
  */
-function dragTo(key: CurveKey, x: number, y: number, base: Range, input: ClampSpec): void {
+function dragTo(key: CurveKey, x: number, y: number, base: Range, limits: Range): void {
   const width = el.graph.clientWidth;
   const height = el.graph.clientHeight;
   if (key === 'min' || key === 'max') {
     const { bottom, plot } = plotArea(height);
     const edgeY = Math.min(Math.max(y, EDGE_MARGIN), height - PLOT_BOTTOM - FLOOR_MARGIN);
-    const { value, scale } = dragOnScale(base, (bottom - edgeY) / plot, edgeY - y, SIZE_DOUBLING, [1, MAX_SIZE]);
+    const { value, scale } = dragOnScale(base, (bottom - edgeY) / plot, edgeY - y, SIZE_DOUBLING, limits);
     heldSizes = scale;
     update(key, String(value));
     return;
   }
   const edgeX = clampX(x, width, EDGE_MARGIN);
-  const limits: Range = key === 'vmin' ? [0, input.toWidth - 10] : [input.fromWidth + 10, MAX_WIDTH];
   const { value, scale } = dragOnScale(base, edgeX / width, x - edgeX, WIDTH_DOUBLING, limits);
   [domainMin, domainMax] = scale;
   update(key, String(value));
@@ -649,6 +663,7 @@ function dragHandle(key: CurveKey): void {
     const start = lastValid ?? currentInput(fields);
     heldSizes = sizeRange(start);
     const base: Range = key === 'min' || key === 'max' ? heldSizes : [domainMin, domainMax];
+    const limits = dragLimits(key, start);
     const rect0 = el.graph.getBoundingClientRect();
     const anchor = anchorOf(key, geometry(start), start);
     const grab = { x: event.clientX - rect0.left - anchor.x, y: event.clientY - rect0.top - anchor.y };
@@ -662,7 +677,7 @@ function dragHandle(key: CurveKey): void {
         moved = true;
       }
       const rect = el.graph.getBoundingClientRect();
-      dragTo(key, e.clientX - rect.left - grab.x, e.clientY - rect.top - grab.y, base, lastValid ?? start);
+      dragTo(key, e.clientX - rect.left - grab.x, e.clientY - rect.top - grab.y, base, limits);
     };
     const onEnd = () => {
       handle.classList.remove('is-dragging');
