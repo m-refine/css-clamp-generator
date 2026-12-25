@@ -1,6 +1,7 @@
 import { ClampSpec, FluidUnit, roundedText, buildClamp, validateInput } from '../clamp';
 import { isContainerUnit, widthName } from '../clampSummary';
 import { FromPanel, PanelFields, PanelStrings, ToPanel } from '../panel/messages';
+import { Range, dragOnScale } from './dragScale';
 
 interface VsCodeApi {
   postMessage(message: FromPanel): void;
@@ -46,6 +47,7 @@ const el = {
   band: byId<SVGRectElement>('graph-band'),
   axis: byId<SVGLineElement>('graph-axis'),
   tip: byId<HTMLElement>('graph-tip'),
+  tipOver: byId<HTMLElement>('graph-tip-over'),
   line: byId<SVGPolylineElement>('graph-line'),
   guideMin: byId<SVGLineElement>('graph-vmin-line'),
   guideMax: byId<SVGLineElement>('graph-vmax-line'),
@@ -78,7 +80,7 @@ const fieldBox = (key: CurveKey) => inputs[key].closest('.field') as HTMLElement
 function fitWidth(input: HTMLInputElement): void {
   input.style.width = `${Math.min(Math.max(input.value.length, 1), 12) + 0.5}ch`;
 }
-/** Why a handle shows its value: the pointer is over it or its number, it or its number has the focus, or it is dragged. */
+/** Why a handle shows its value: the pointer is over it, it or its number has the focus, or it is dragged. */
 const active: { hover?: CurveKey; focus?: CurveKey; drag?: CurveKey } = {};
 const insertShortcut = navigator.platform.startsWith('Mac') ? '⌘Enter' : 'Ctrl+Enter';
 const unitButtons = [byId<HTMLButtonElement>('unit-vw'), byId<HTMLButtonElement>('unit-vi'), byId<HTMLButtonElement>('unit-cqi')];
@@ -110,11 +112,11 @@ const CURVE_TOP = 6;
 const CURVE_BOTTOM = 30;
 /** The height a width handle reacts over: its grip (24px, ending 10px under the axis) and a little above it. */
 const BAR_HEIGHT = 34;
-/** The narrowest and widest viewport the graph shows; they stay put while a handle is dragged. */
+/** The narrowest and widest viewport the graph shows. While a handle is dragged, they change only when it leaves the graph. */
 let domainMin = 0;
 let domainMax = 0;
-/** The size range the graph shows while a handle is dragged, so the curve does not rescale under the pointer. */
-let frozenSizes: [number, number] | undefined;
+/** The size range the graph shows while a handle is dragged (and settles after it), so the curve does not rescale under the pointer. */
+let heldSizes: Range | undefined;
 let lastValid: ClampSpec | undefined;
 /** Where the pointer is over the graph (in graph px), when it is not on a handle. */
 let probeX: number | undefined;
@@ -151,12 +153,13 @@ function currentInput(f: PanelFields): ClampSpec {
 /**
  * Both axes follow the real proportions, centered on the plot: the gap between the two widths is their share of
  * 1.5 times the larger width (kept between 20% and 70% of the graph), and the rise is the size change's share of
- * 0.75 times the larger size.
+ * 0.75 times the larger size, or of 8px for small sizes, so that a 1px step stays small.
  */
 const WIDTH_SCALE = 1.5;
 const MIN_WIDTH_SHARE = 0.2;
 const MAX_WIDTH_SHARE = 0.7;
 const SIZE_SCALE = 0.75;
+const MIN_SIZE_SPAN = 8;
 
 function fitDomain(fromWidth: number, toWidth: number): void {
   if (!Number.isFinite(fromWidth) || !Number.isFinite(toWidth) || toWidth <= fromWidth) {
@@ -169,10 +172,10 @@ function fitDomain(fromWidth: number, toWidth: number): void {
   domainMax = mid + span / 2;
 }
 
-function sizeRange(input: ClampSpec): [number, number] {
+function sizeRange(input: ClampSpec): Range {
   const lo = Math.min(input.fromSize, input.toSize);
   const hi = Math.max(input.fromSize, input.toSize);
-  const span = Math.max(hi * SIZE_SCALE, hi - lo, 1);
+  const span = Math.max(hi * SIZE_SCALE, hi - lo, MIN_SIZE_SPAN);
   const mid = (lo + hi) / 2;
   return [mid - span / 2, mid + span / 2];
 }
@@ -183,26 +186,26 @@ interface Geometry {
   X: (width: number) => number;
   Y: (size: number) => number;
   widthAt: (x: number) => number;
-  sizeAt: (y: number) => number;
-  sizes: [number, number];
+}
+
+/** The rows of the graph the curve's sizes are spread over, in graph px. */
+function plotArea(height: number): { bottom: number; plot: number } {
+  const bottom = height - PLOT_BOTTOM - CURVE_BOTTOM;
+  return { bottom, plot: bottom - PLOT_TOP - CURVE_TOP };
 }
 
 function geometry(input: ClampSpec): Geometry {
   const width = el.graph.clientWidth;
   const height = el.graph.clientHeight;
-  const sizes = frozenSizes ?? sizeRange(input);
-  const top = PLOT_TOP + CURVE_TOP;
-  const bottom = height - PLOT_BOTTOM - CURVE_BOTTOM;
-  const plot = bottom - top;
+  const sizes = heldSizes ?? sizeRange(input);
+  const { bottom, plot } = plotArea(height);
   const span = domainMax - domainMin;
   return {
     width,
     height,
-    sizes,
     X: (w) => ((w - domainMin) / span) * width,
     Y: (size) => bottom - ((size - sizes[0]) / (sizes[1] - sizes[0])) * plot,
     widthAt: (x) => domainMin + (x / width) * span,
-    sizeAt: (y) => sizes[0] + ((bottom - y) / plot) * (sizes[1] - sizes[0]),
   };
 }
 
@@ -313,8 +316,8 @@ function render(): void {
 
   if (!error) {
     lastValid = input;
-    // A drag keeps the scale it started with; the domain is refitted when the pointer is released.
-    if (!frozenSizes) {
+    // A drag sets the scale itself; it is refitted once the pointer is released.
+    if (!heldSizes) {
       fitDomain(input.fromWidth, input.toWidth);
     }
     el.output.textContent = outputFor(input, f);
@@ -392,7 +395,7 @@ function renderGraph(input: ClampSpec): void {
 
   el.graph.setAttribute('aria-label', format(strings.graphLabel, px(a), px(fromWidth), px(b), px(toWidth)));
 
-  placeTip(g, input);
+  placeTips(g, input);
   placeProbe(g, input);
   placeCaptions(floor);
 }
@@ -400,14 +403,14 @@ function renderGraph(input: ClampSpec): void {
 /** A caption steps aside when a handle, the tip or the values under the pointer would cover it. */
 function placeCaptions(floor: number): void {
   const rects = (...nodes: HTMLElement[]) => nodes.filter((node) => !node.hidden).map((node) => node.getBoundingClientRect());
-  el.capValues.classList.toggle('is-hidden', covers(el.capValues, rects(el.knobMin, el.knobMax, el.tip, el.probe)));
+  el.capValues.classList.toggle('is-hidden', covers(el.capValues, rects(el.knobMin, el.knobMax, el.tip, el.tipOver, el.probe)));
   // The width name sits on the axis; a grip in the way sends it under the line (below the grips' reach), and only the tip or the pointer's values hide it.
   const grips = [gripRect(el.barMin), gripRect(el.barMax)];
   if (covers(el.capViewport, grips)) {
     el.capViewport.classList.add('is-below');
     el.capViewport.style.top = `${floor + 11}px`;
   }
-  el.capViewport.classList.toggle('is-hidden', covers(el.capViewport, rects(el.tip, el.probe)));
+  el.capViewport.classList.toggle('is-hidden', covers(el.capViewport, rects(el.tip, el.tipOver, el.probe)));
 }
 
 /** The size the clamp() gives at a viewport width. */
@@ -491,15 +494,26 @@ function gripRect(bar: HTMLElement): DOMRect {
   return new DOMRect(r.left + r.width / 2 - 6, r.bottom - 22, 12, 22);
 }
 
-/** Shows the value of the active handle just above it, inside the graph. */
-function placeTip(g: Geometry, input: ClampSpec): void {
+/**
+ * Shows the value of the active handle just above it, inside the graph. While one is selected, the value of another
+ * handle under the pointer shows as well, in front.
+ */
+function placeTips(g: Geometry, input: ClampSpec): void {
   const key = active.drag ?? active.focus ?? active.hover;
+  const over = active.drag === undefined && active.hover !== key ? active.hover : undefined;
   for (const k of curveKeys) {
-    handles[k].classList.toggle('is-linked', k === key && active.drag === undefined);
-    fieldBox(k).classList.toggle('is-linked', k === key && document.activeElement !== inputs[k]);
+    const shown = k === key || k === over;
+    handles[k].classList.toggle('is-linked', shown && active.drag === undefined);
+    handles[k].classList.toggle('is-over', k === over);
+    fieldBox(k).classList.toggle('is-linked', shown && document.activeElement !== inputs[k]);
   }
+  placeTip(el.tip, key, g, input);
+  placeTip(el.tipOver, over, g, input);
+}
+
+function placeTip(tip: HTMLElement, key: CurveKey | undefined, g: Geometry, input: ClampSpec): void {
+  tip.hidden = !key;
   if (!key) {
-    el.tip.hidden = true;
     return;
   }
   const values: Record<CurveKey, [number, number, number]> = {
@@ -509,14 +523,13 @@ function placeTip(g: Geometry, input: ClampSpec): void {
     vmax: [input.toWidth, NaN, input.toWidth],
   };
   const [w, size, shown] = values[key];
-  el.tip.textContent = px(shown);
-  el.tip.hidden = false;
-  const half = el.tip.offsetWidth / 2;
-  const height = el.tip.offsetHeight;
+  tip.textContent = px(shown);
+  const half = tip.offsetWidth / 2;
+  const height = tip.offsetHeight;
   const anchor = Number.isNaN(size) ? g.height - PLOT_BOTTOM - 10 : g.Y(size) - 9;
   // Above the handle when there is room, otherwise below it.
   const top = anchor - 6 - height >= 2 ? anchor - 6 - height : anchor + 24;
-  place(el.tip, clampX(g.X(w), g.width, half + 4), top);
+  place(tip, clampX(g.X(w), g.width, half + 4), top);
 }
 
 function update(key: keyof PanelFields, value: string): void {
@@ -527,7 +540,6 @@ function update(key: keyof PanelFields, value: string): void {
 
 /** px values are whole numbers. */
 const num = (value: number) => String(Math.round(value));
-const snap = (value: number) => Math.round(value);
 
 /** How far the pointer travels before a press on a handle becomes a drag; a plain click leaves the value as it is. */
 const DRAG_THRESHOLD = 3;
@@ -546,27 +558,112 @@ function anchorOf(key: CurveKey, g: Geometry, input: ClampSpec): { x: number; y:
   }
 }
 
+/** How far past the graph's edge the pointer goes for the value to double (or halve), in px: up and down, and sideways. */
+const SIZE_DOUBLING = 30;
+const WIDTH_DOUBLING = 90;
+/** Where a handle stops at the graph's edges, in px from them, so that it stays in sight and grabbable. */
+const EDGE_MARGIN = 14;
+/** A size handle stops this far above the axis, clear of the width grips. */
+const FLOOR_MARGIN = 22;
+/** How far a drag raises a number. One that was typed higher keeps its own value as the limit. */
+const MAX_SIZE = 999;
+const MAX_WIDTH = 9999;
+
+/** What a handle's number may be during a drag: the widths stay in order, 10px apart. */
+function dragLimits(key: CurveKey, start: ClampSpec): Range {
+  switch (key) {
+    case 'min':
+      return [1, Math.max(MAX_SIZE, start.fromSize)];
+    case 'max':
+      return [1, Math.max(MAX_SIZE, start.toSize)];
+    case 'vmin':
+      return [0, Math.max(start.toWidth - 10, 0)];
+    case 'vmax':
+      return [start.fromWidth + 10, Math.max(MAX_WIDTH, start.toWidth, start.fromWidth + 10)];
+  }
+}
+
 /**
- * Pointer drag on a handle: `move` turns the handle's new position (in graph px) into a field change.
+ * Turns a handle's position (in graph px, also outside the graph) into its number, and fits the graph's scale to it.
+ * `base` is the scale of the handle's axis when the drag started, `limits` what the number may be.
+ */
+function dragTo(key: CurveKey, x: number, y: number, base: Range, limits: Range): void {
+  const width = el.graph.clientWidth;
+  const height = el.graph.clientHeight;
+  if (key === 'min' || key === 'max') {
+    const { bottom, plot } = plotArea(height);
+    const edgeY = Math.min(Math.max(y, EDGE_MARGIN), height - PLOT_BOTTOM - FLOOR_MARGIN);
+    const { value, scale } = dragOnScale(base, (bottom - edgeY) / plot, edgeY - y, SIZE_DOUBLING, limits);
+    heldSizes = scale;
+    update(key, String(value));
+    return;
+  }
+  const edgeX = clampX(x, width, EDGE_MARGIN);
+  const { value, scale } = dragOnScale(base, edgeX / width, x - edgeX, WIDTH_DOUBLING, limits);
+  [domainMin, domainMax] = scale;
+  update(key, String(value));
+}
+
+const SETTLE_MS = 220;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+/** The running animation frame while the scale glides to its place after a drag. */
+let settling: number | undefined;
+
+function endSettling(): void {
+  if (settling !== undefined) {
+    cancelAnimationFrame(settling);
+    settling = undefined;
+  }
+  heldSizes = undefined;
+  render();
+}
+
+/** After a drag, the scale glides to where it fits the new numbers, so the eye can follow the handle there. */
+function settle(input: ClampSpec): void {
+  const from = [...(heldSizes ?? sizeRange(input)), domainMin, domainMax];
+  fitDomain(input.fromWidth, input.toWidth);
+  const to = [...sizeRange(input), domainMin, domainMax];
+  const start = performance.now();
+  const step = () => {
+    const t = Math.min((performance.now() - start) / SETTLE_MS, 1);
+    if (t === 1 || reducedMotion.matches) {
+      endSettling();
+      return;
+    }
+    const eased = 1 - (1 - t) ** 3;
+    const [low, high, left, right] = from.map((value, index) => value + (to[index] - value) * eased);
+    heldSizes = [low, high];
+    domainMin = left;
+    domainMax = right;
+    render();
+    settling = requestAnimationFrame(step);
+  };
+  step();
+}
+
+/**
+ * Pointer drag on a handle.
  * The handle keeps the spot where it was grabbed under the pointer, so only the pointer's travel changes the value.
  */
-function dragHandle(
-  key: CurveKey,
-  move: (x: number, y: number, g: Geometry, input: ClampSpec) => void,
-): void {
+function dragHandle(key: CurveKey): void {
   const handle = handles[key];
   handle.addEventListener('pointerdown', (event) => {
     if (!fields || event.button !== 0) {
       return;
     }
     event.preventDefault();
+    if (settling !== undefined) {
+      endSettling();
+    }
     // Taking hold of a handle is taking hold of its number: the number gets the focus.
     inputs[key].focus();
     handle.setPointerCapture(event.pointerId);
     handle.classList.add('is-dragging');
     active.drag = key;
     const start = lastValid ?? currentInput(fields);
-    frozenSizes = sizeRange(start);
+    heldSizes = sizeRange(start);
+    const base: Range = key === 'min' || key === 'max' ? heldSizes : [domainMin, domainMax];
+    const limits = dragLimits(key, start);
     const rect0 = el.graph.getBoundingClientRect();
     const anchor = anchorOf(key, geometry(start), start);
     const grab = { x: event.clientX - rect0.left - anchor.x, y: event.clientY - rect0.top - anchor.y };
@@ -580,8 +677,7 @@ function dragHandle(
         moved = true;
       }
       const rect = el.graph.getBoundingClientRect();
-      const input = lastValid ?? start;
-      move(e.clientX - rect.left - grab.x, e.clientY - rect.top - grab.y, geometry(input), input);
+      dragTo(key, e.clientX - rect.left - grab.x, e.clientY - rect.top - grab.y, base, limits);
     };
     const onEnd = () => {
       handle.classList.remove('is-dragging');
@@ -589,9 +685,7 @@ function dragHandle(
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onEnd);
       handle.removeEventListener('pointercancel', onEnd);
-      frozenSizes = undefined;
-      fitDomain(lastValid?.fromWidth ?? NaN, lastValid?.toWidth ?? NaN);
-      render();
+      settle(lastValid ?? start);
       inputs[key].select();
     };
     handle.addEventListener('pointermove', onMove);
@@ -600,34 +694,20 @@ function dragHandle(
   });
 }
 
-function sizeFromPointer(y: number, g: Geometry): string {
-  return num(Math.min(Math.max(snap(g.sizeAt(y)), 1), 999));
-}
+curveKeys.forEach(dragHandle);
 
-dragHandle('min', (x, y, g) => update('min', sizeFromPointer(y, g)));
-dragHandle('max', (x, y, g) => update('max', sizeFromPointer(y, g)));
-dragHandle('vmin', (x, y, g, input) =>
-  update('vmin', num(Math.min(Math.max(snap(g.widthAt(x)), 0), input.toWidth - 10))),
-);
-dragHandle('vmax', (x, y, g, input) =>
-  update('vmax', num(Math.min(Math.max(snap(g.widthAt(x)), input.fromWidth + 10), domainMax))),
-);
-
-// A number and its handle show the value on the graph together, whichever the pointer or the focus is on.
+// A handle shows its value on the graph while the pointer is over it, and while it or its number has the focus.
 for (const key of curveKeys) {
-  for (const target of [handles[key], fieldBox(key)]) {
-    target.addEventListener('pointerenter', () => {
-      active.hover = key;
+  handles[key].addEventListener('pointerenter', () => {
+    active.hover = key;
+    render();
+  });
+  handles[key].addEventListener('pointerleave', () => {
+    if (active.hover === key) {
+      active.hover = undefined;
       render();
-    });
-    target.addEventListener('pointerleave', (event) => {
-      const ontoStepper = target !== handles[key] && el.stepper.contains(event.relatedTarget as Node | null);
-      if (active.hover === key && !ontoStepper) {
-        active.hover = undefined;
-        render();
-      }
-    });
-  }
+    }
+  });
   inputs[key].addEventListener('focus', () => {
     active.focus = key;
     render();
@@ -726,10 +806,6 @@ for (const id of fieldIds) {
 el.stepper.addEventListener('pointerleave', (event) => {
   const field = hovered?.closest('.field');
   if (hovered && !field?.contains(event.relatedTarget as Node | null)) {
-    if (active.hover === hovered.id) {
-      active.hover = undefined;
-      render();
-    }
     setHovered(undefined);
   }
 });

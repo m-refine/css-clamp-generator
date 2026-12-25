@@ -98,6 +98,7 @@ export function panelHtml(webview: vscode.Webview, extensionUri: vscode.Uri): st
           <div id="h-min" class="knob" tabindex="-1" aria-hidden="true" title="${t('Minimum size')}"></div>
           <div id="h-max" class="knob" tabindex="-1" aria-hidden="true" title="${t('Maximum size')}"></div>
           <span id="graph-tip" class="tip" aria-hidden="true" hidden></span>
+          <span id="graph-tip-over" class="tip tip--over" aria-hidden="true" hidden></span>
           <span id="graph-probe-dot" class="probe-dot" aria-hidden="true" hidden></span>
           <span id="graph-probe" class="probe" aria-hidden="true" hidden><span class="probe__name">${t('SIZE')}</span><span class="probe__value"><span id="graph-probe-size"></span><span class="probe__unit">px</span></span><span id="graph-probe-width-name" class="probe__name">${widthName(false)}</span><span class="probe__value"><span id="graph-probe-width"></span><span class="probe__unit">px</span></span></span>
         </div>

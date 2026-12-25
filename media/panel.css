@@ -537,6 +537,12 @@ p {
   outline-offset: 2px;
 }
 
+/* With another handle selected, the one under the pointer comes in front of it and its value. */
+.knob.is-over,
+.bar.is-over {
+  z-index: 4;
+}
+
 /* The value of the handle under the pointer, being dragged, or whose number is being edited. */
 
 .tip {
@@ -552,6 +558,12 @@ p {
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);
+}
+
+/* In front of the selected handle's value; the ring keeps the two apart where they meet. */
+.tip--over {
+  z-index: 5;
+  box-shadow: 0 0 0 2px var(--vscode-editor-background);
 }
 
 /* Action bar: the value and the button. */
