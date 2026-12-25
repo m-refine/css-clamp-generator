@@ -959,8 +959,10 @@ window.addEventListener('message', (event: MessageEvent<ToPanel>) => {
       break;
     }
     case 'focusField':
-      inputs.min.focus();
-      inputs.min.select();
+      if (document.hasFocus()) {
+        inputs.min.focus();
+        inputs.min.select();
+      }
       break;
     case 'copied':
       el.copyLabel.textContent = strings.copied;
