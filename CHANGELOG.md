@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+- Dragging a handle past the edge of the graph keeps changing the value. The farther you pull, the faster it changes. The handle and its value stay at the edge, and the graph widens to fit.
+- When you let go of a handle, the graph moves smoothly to its new scale.
+- With one handle selected, pointing at another shows the values of both.
+- Pointing at a number field no longer shows its value on the graph.
+- Small sizes are easier to set by dragging: the graph now spans at least 8px.
+
 ## [1.4.0] - 2026-12-24
 
 - The settings for the default values and the root font size are now listed first, in the same order as the numbers that turn into a `clamp()`: minimum size, maximum size, minimum viewport, maximum viewport, root font size.
