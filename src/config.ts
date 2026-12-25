@@ -4,12 +4,16 @@ import { CalcMode, ClampDefaults, FLUID_UNITS, FluidUnit } from './clamp';
 export const DISPLAYS = ['codeLens', 'hover', 'off'] as const;
 export type Display = (typeof DISPLAYS)[number];
 
+export const SHORTCUT_KEYS = ['panel', 'convertOnly'] as const;
+export type ShortcutKey = (typeof SHORTCUT_KEYS)[number];
+
 export interface ClampConfig extends ClampDefaults {
   fromSize: number;
   toSize: number;
   calcMode: CalcMode;
   unit: FluidUnit;
   display: Display;
+  shortcutKey: ShortcutKey;
 }
 
 export function readConfig(scope?: vscode.ConfigurationScope): ClampConfig {
@@ -23,6 +27,7 @@ export function readConfig(scope?: vscode.ConfigurationScope): ClampConfig {
     calcMode: config.get<CalcMode>('wrapWithCalc', 'auto'),
     unit: FLUID_UNITS.find((unit) => unit === config.get<string>('unit')) ?? 'vw',
     display: DISPLAYS.find((display) => display === config.get<string>('display')) ?? 'codeLens',
+    shortcutKey: SHORTCUT_KEYS.find((value) => value === config.get<string>('shortcutKey')) ?? 'panel',
   };
 }
 

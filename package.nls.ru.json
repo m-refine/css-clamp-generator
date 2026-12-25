@@ -1,5 +1,5 @@
 {
-  "command.openGenerator": "Открыть генератор",
+  "command.openGenerator": "Создать или изменить clamp()",
   "command.convert": "Преобразовать числа в clamp()",
   "command.edit": "Изменить clamp() у курсора",
   "view.generator": "Генератор",
@@ -20,7 +20,7 @@
   "config.display.codeLens": "В CodeLens над его строкой. Щелчок открывает значение для редактирования. Также должен быть включён `#editor.codeLens#`.",
   "config.display.hover": "При наведении на значение.",
   "config.display.off": "Не показывать.",
-  "config.shortcutKey": "Что делает клавиша по умолчанию, Ctrl+Alt+C (⇧⌥C на Mac), в редакторе.",
+  "config.shortcutKey": "Что делает команда «Создать или изменить clamp()». Клавиша по умолчанию — Ctrl+Alt+C (⇧⌥C на Mac).",
   "config.shortcutKey.panel": "Превращает числа вида `16, 24` в `clamp()` и открывает панель.",
-  "config.shortcutKey.convertOnly": "Только превращает числа вида `16, 24` в `clamp()`. Клавиша никогда не открывает панель."
+  "config.shortcutKey.convertOnly": "Только превращает числа вида `16, 24` в `clamp()`. Команда никогда не открывает панель."
 }

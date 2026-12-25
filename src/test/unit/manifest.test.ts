@@ -31,20 +31,32 @@ suite('Keyboard shortcut', () => {
     }
   ).contributes.keybindings;
 
-  test('Ctrl+Alt+C (⇧⌥C on Mac) opens the generator or only converts, as shortcutKey says', () => {
+  test('Ctrl+Alt+C (⇧⌥C on Mac) runs the one command, whatever shortcutKey says', () => {
     const key = { key: 'ctrl+alt+c', mac: 'shift+alt+c' };
     assert.strictEqual(settings['cssClampGenerator.shortcutKey'].default, 'panel');
     assert.deepStrictEqual(keybindings, [
       {
         command: 'cssClampGenerator.openGenerator',
         ...key,
-        when: 'editorTextFocus && config.cssClampGenerator.shortcutKey != convertOnly',
-      },
-      {
-        command: 'cssClampGenerator.convert',
-        ...key,
-        when: 'editorTextFocus && config.cssClampGenerator.shortcutKey == convertOnly',
+        when: 'editorTextFocus',
       },
     ]);
+  });
+});
+
+suite('Command Palette', () => {
+  const { commands, menus } = (
+    JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../package.json'), 'utf8')) as {
+      contributes: {
+        commands: { command: string }[];
+        menus: { commandPalette: { command: string; when: string }[] };
+      };
+    }
+  ).contributes;
+
+  test('only Create or Edit clamp() is listed', () => {
+    const hidden = menus.commandPalette.filter(({ when }) => when === 'false').map(({ command }) => command);
+    const listed = commands.map(({ command }) => command).filter((command) => !hidden.includes(command));
+    assert.deepStrictEqual(listed, ['cssClampGenerator.openGenerator']);
   });
 });

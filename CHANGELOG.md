@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- The command **Open Generator** is now **Create or Edit clamp()**. Keys you recorded for it keep working.
+- `cssClampGenerator.shortcutKey` now applies to that command itself. With `convertOnly`, it never opens the panel, also with your own key or from the Command Palette.
+- **Convert Numbers to clamp()** and **Edit clamp() at Cursor** are no longer listed in the Command Palette, as **Create or Edit clamp()** covers both. Keys you recorded for them keep working.
+
 ## [1.4.0] - 2026-12-24
 
 - The settings for the default values and the root font size are now listed first, in the same order as the numbers that turn into a `clamp()`: minimum size, maximum size, minimum viewport, maximum viewport, root font size.
