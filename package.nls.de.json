@@ -1,5 +1,5 @@
 {
-  "command.openGenerator": "Generator öffnen",
+  "command.openGenerator": "clamp() erstellen oder bearbeiten",
   "command.convert": "Zahlen in clamp() umwandeln",
   "command.edit": "clamp() am Cursor bearbeiten",
   "view.generator": "Generator",
@@ -20,7 +20,7 @@
   "config.display.codeLens": "Als CodeLens über seiner Zeile. Ein Klick darauf bearbeitet den Wert. `#editor.codeLens#` muss ebenfalls aktiviert sein.",
   "config.display.hover": "Beim Daraufzeigen auf den Wert.",
   "config.display.off": "Nicht anzeigen.",
-  "config.shortcutKey": "Was die Standardtaste Ctrl+Alt+C (⇧⌥C auf dem Mac) in einem Editor macht.",
+  "config.shortcutKey": "Was der Befehl „clamp() erstellen oder bearbeiten“ macht. Die Standardtaste ist Ctrl+Alt+C (⇧⌥C auf dem Mac).",
   "config.shortcutKey.panel": "Wandelt Zahlen wie `16, 24` in ein `clamp()` um und öffnet das Panel.",
-  "config.shortcutKey.convertOnly": "Wandelt nur Zahlen wie `16, 24` in ein `clamp()` um. Die Taste öffnet nie das Panel."
+  "config.shortcutKey.convertOnly": "Wandelt nur Zahlen wie `16, 24` in ein `clamp()` um. Der Befehl öffnet nie das Panel."
 }

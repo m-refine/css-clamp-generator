@@ -30,7 +30,7 @@ font-size: clamp(1rem, 0.75rem + 0.667vw, 1.25rem);
 
 ## Create a value
 
-1. Click the CSS Clamp Generator icon in the activity bar, or press **Ctrl+Alt+C** (**⇧⌥C** on Mac) in an editor. The panel opens with the cursor in the MIN size field, so you can type right away. The key runs **CSS Clamp Generator: Open Generator**, which is also in the Command Palette.
+1. Click the CSS Clamp Generator icon in the activity bar, or press **Ctrl+Alt+C** (**⇧⌥C** on Mac) in an editor. The panel opens with the cursor in the MIN size field, so you can type right away. The key runs **CSS Clamp Generator: Create or Edit clamp()**, which is also in the Command Palette.
 2. Set the MIN and MAX of SIZE and WIDTH: type them in the fields, click the arrows that appear when you point at a field, or drag the points and the handles on the graph. Next to the output, choose the unit (`vw`, `vi` or `cqi`) and the px value of 1rem. The first values come from the settings.
 3. Click **Insert at cursor**. The value goes into every selection of the last editor you used. To put it on the clipboard instead, click the copy icon at the top right of the output.
 
@@ -42,7 +42,7 @@ When the values can't make a `clamp()`, the panel tells you which value to chang
 
 In the panel, **Ctrl+Enter** (**⌘Enter** on Mac) does the same as **Insert at cursor** or **Replace value**, and **Esc** goes back to the editor without inserting or replacing anything.
 
-To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S** on Mac), search for **CSS Clamp Generator: Open Generator** and record the key you want. Change it too if Ctrl+Alt+C types a character on your keyboard layout (AltGr+C, as on Polish keyboards).
+To use another key, open **Keyboard Shortcuts** (**Ctrl+K Ctrl+S**, **⌘K ⌘S** on Mac), search for **CSS Clamp Generator: Create or Edit clamp()** and record the key you want. Change it too if Ctrl+Alt+C types a character on your keyboard layout (AltGr+C, as on Polish keyboards).
 
 ### Turn numbers into a clamp()
 
@@ -60,7 +60,7 @@ The order is min size, max size, min width, max width and the px value of 1rem, 
 - Select the numbers to convert them anywhere.
 - With several cursors or selections, all of them are converted and the focus stays in the editor.
 
-To use the key only for this, set `cssClampGenerator.shortcutKey` to `convertOnly`. The key then never opens the panel. You can still open it from the activity bar, the CodeLens, the hover or the Command Palette. If you changed the key yourself, record yours for **CSS Clamp Generator: Convert Numbers to clamp()** instead.
+To use the key only for this, set `cssClampGenerator.shortcutKey` to `convertOnly`. **Create or Edit clamp()** then never opens the panel, whether you run it with the default key, your own key or the Command Palette. You can still open the panel from the activity bar, the CodeLens or the hover.
 
 ## Check and edit a value
 
@@ -72,7 +72,7 @@ To see them when you hover the value instead, set `cssClampGenerator.display` to
 
 To change a value:
 
-1. Put the cursor inside it. The panel switches to **Edit mode**, loads the values and shows the file and line. You can also click **Edit clamp()** in the hover, click the CodeLens above it, or run **CSS Clamp Generator: Edit clamp() at Cursor**.
+1. Put the cursor inside it. The panel switches to **Edit mode**, loads the values and shows the file and line. You can also click **Edit clamp()** in the hover, click the CodeLens above it, or press **Ctrl+Alt+C** (**⇧⌥C** on Mac) with the cursor in it.
 2. Change the values in the panel.
 3. Click **Replace value**. The `clamp()` in the file is replaced, and the focus goes back to the editor with the cursor at the end of the value.
 
@@ -107,7 +107,7 @@ Change this with `cssClampGenerator.wrapWithCalc`.
 | `cssClampGenerator.unit` | `vw` | The unit of the fluid part: `vw`, `vi` or `cqi`. |
 | `cssClampGenerator.wrapWithCalc` | `auto` | When to wrap the fluid part in `calc()`: `auto` (Less only), `always` or `never`. |
 | `cssClampGenerator.display` | `codeLens` | Where to show the sizes and widths of each `clamp()` value: `codeLens` (above its line), `hover` or `off`. |
-| `cssClampGenerator.shortcutKey` | `panel` | What **Ctrl+Alt+C** (**⇧⌥C** on Mac) does: `panel` (convert numbers and open the panel) or `convertOnly` (convert numbers, never open the panel). |
+| `cssClampGenerator.shortcutKey` | `panel` | What **Create or Edit clamp()** (**Ctrl+Alt+C**, or **⇧⌥C** on Mac) does: `panel` (convert numbers and open the panel) or `convertOnly` (convert numbers, never open the panel). |
 
 To use other defaults in one project, put them in `.vscode/settings.json`:
 

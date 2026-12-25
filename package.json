@@ -180,18 +180,24 @@
         "category": "CSS Clamp Generator"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "cssClampGenerator.convert",
+          "when": "false"
+        },
+        {
+          "command": "cssClampGenerator.edit",
+          "when": "false"
+        }
+      ]
+    },
     "keybindings": [
       {
         "command": "cssClampGenerator.openGenerator",
         "key": "ctrl+alt+c",
         "mac": "shift+alt+c",
-        "when": "editorTextFocus && config.cssClampGenerator.shortcutKey != convertOnly"
-      },
-      {
-        "command": "cssClampGenerator.convert",
-        "key": "ctrl+alt+c",
-        "mac": "shift+alt+c",
-        "when": "editorTextFocus && config.cssClampGenerator.shortcutKey == convertOnly"
+        "when": "editorTextFocus"
       }
     ]
   },

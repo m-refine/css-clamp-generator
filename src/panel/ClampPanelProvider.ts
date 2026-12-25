@@ -228,6 +228,10 @@ export class ClampPanelProvider implements vscode.WebviewViewProvider, vscode.Di
     }
   }
 
+  async run(): Promise<void> {
+    await (readConfig().shortcutKey === 'convertOnly' ? this.convertOnly() : this.open());
+  }
+
   /**
    * Opens the panel for the keyboard: numbers like `16, 24` at the cursor become a clamp() first,
    * then edit mode on the clamp() at the cursor, insert mode elsewhere, with the first number
