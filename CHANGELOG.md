@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.5.0] - 2026-12-27
 
 - The command **Open Generator** is now **Create or Edit clamp()**. Keys you recorded for it keep working.
 - `cssClampGenerator.shortcutKey` now applies to that command itself. With `convertOnly`, it never opens the panel, also with your own key or from the Command Palette.
@@ -10,7 +10,9 @@
 - When you let go of a handle, the graph moves smoothly to its new scale.
 - With one handle selected, pointing at another shows the values of both.
 - Pointing at a number field no longer shows its value on the graph.
-- Small sizes are easier to set by dragging: the graph now spans at least 8px.
+- Small sizes are easier to set by dragging: the handles no longer jump so far for each 1px.
+- Fixed: the border of a number field and the highlight of its handle went away while you pointed at the arrows.
+- Fixed: after numbers were converted, a panel that loaded late could take the focus from the editor you had moved on to.
 
 ## [1.4.0] - 2026-12-24
 
