@@ -568,6 +568,7 @@ const FLOOR_MARGIN = 22;
 /** How far a drag raises a number. One that was typed higher keeps its own value as the limit. */
 const MAX_SIZE = 999;
 const MAX_WIDTH = 9999;
+const WIDTH_STEP = 10;
 
 /** What a handle's number may be during a drag: the widths stay in order, 10px apart. */
 function dragLimits(key: CurveKey, start: ClampSpec): Range {
@@ -599,7 +600,7 @@ function dragTo(key: CurveKey, x: number, y: number, base: Range, limits: Range)
     return;
   }
   const edgeX = clampX(x, width, EDGE_MARGIN);
-  const { value, scale } = dragOnScale(base, edgeX / width, x - edgeX, WIDTH_DOUBLING, limits);
+  const { value, scale } = dragOnScale(base, edgeX / width, x - edgeX, WIDTH_DOUBLING, limits, WIDTH_STEP);
   [domainMin, domainMax] = scale;
   update(key, String(value));
 }

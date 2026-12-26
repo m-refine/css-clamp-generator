@@ -2,7 +2,7 @@
 export type Range = readonly [number, number];
 
 /**
- * The whole number a dragged handle stands for, and the scale to show it on.
+ * The number a dragged handle stands for, a multiple of `step` within `limits`, and the scale to show it on.
  *
  * `base` is the scale the drag started with, `at` the handle's place on it (0 = low end, 1 = high end) and `beyond` how
  * far the pointer is past the graph's edge: above 0 past the high edge, below 0 past the low one, 0 inside.
@@ -17,14 +17,17 @@ export function dragOnScale(
   beyond: number,
   doubling: number,
   limits: Range,
+  step = 1,
 ): { value: number; scale: Range } {
   const edge = base[0] + at * (base[1] - base[0]);
-  const whole = (value: number) => Math.round(Math.min(Math.max(value, limits[0]), limits[1]));
+  const lowest = Math.ceil(limits[0] / step) * step;
+  const highest = Math.floor(limits[1] / step) * step;
+  const snap = (value: number) => Math.max(Math.min(Math.round(value / step) * step, highest), lowest);
   if (beyond === 0) {
-    return { value: whole(edge), scale: base };
+    return { value: snap(edge), scale: base };
   }
   // Doubling needs something to double: an edge at 0 or under counts as half a pixel.
-  const value = whole(Math.max(edge, 0.5) * 2 ** (beyond / doubling));
+  const value = snap(Math.max(edge, 0.5) * 2 ** (beyond / doubling));
   // The scale only ever widens: a value the graph already shows (at a limit, or not yet past the edge) needs no more room.
   if (beyond > 0) {
     return { value, scale: value > edge ? [base[0], base[0] + (value - base[0]) / at] : base };

@@ -37,4 +37,20 @@ suite('dragScale', () => {
     assert.deepStrictEqual(dragOnScale(base, 0.9, 200, 30, [0, 50]), { value: 50, scale: base });
     assert.deepStrictEqual(dragOnScale([-20, 100], 0.05, -200, 30, limits), { value: 1, scale: [-20, 100] });
   });
+
+  test('with a step, snaps to its multiples inside the graph and past the edges', () => {
+    const widths: Range = [0, 2000];
+    assert.strictEqual(dragOnScale(widths, 0.1874, 0, 90, [0, 1430], 10).value, 370);
+    assert.strictEqual(dragOnScale(widths, 0.1876, 0, 90, [0, 1430], 10).value, 380);
+    const dragged = dragOnScale(widths, 0.95, 40, 90, [385, 9999], 10);
+    assert.strictEqual(dragged.value, 2590);
+    assert.ok(Math.abs(place(2590, dragged.scale) - 0.95) < 1e-9);
+  });
+
+  test('with a step, stops at the last multiple within the limits', () => {
+    const widths: Range = [0, 2000];
+    assert.strictEqual(dragOnScale(widths, 0.9, 0, 90, [0, 1356], 10).value, 1350);
+    assert.strictEqual(dragOnScale(widths, 0.1, 0, 90, [385, 9999], 10).value, 390);
+    assert.strictEqual(dragOnScale(widths, 0.95, 900, 90, [385, 9999], 10).value, 9990);
+  });
 });
